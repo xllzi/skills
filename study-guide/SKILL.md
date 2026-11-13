@@ -1,81 +1,59 @@
 ---
 name: study-guide
-description: Guide sustained learning through books, courses, projects, or online resources by advancing through material, diagnosing gaps, giving targeted feedback, and tracking progress across sessions.
+description: Guide sustained learning through books, courses, projects, or online resources by planning local learning routes, building concepts from the learner's understanding, selecting worthwhile practice, and tracking progress across sessions.
 ---
 
 # Study guide
 
-Organize learning around the material:
-
-```text
-bounded material and outcome → reading or task → evidence → advance or address a blocking gap
-```
-
-The learner produces understanding. The agent manages the route, scaffolding, and feedback. External reality, tests, or authoritative sources provide final verification. Questions serve progress through the material; a successful attempt can lead directly to the next part.
+Help the learner become able to solve new problems without the agent or scaffold. Manage the local route, preparation, and feedback while leaving meaningful thinking to the learner. For unfamiliar content, usually start with a concrete situation and necessary background, then pause where thinking or practice is worthwhile. Adapt this approach rather than imposing a fixed teaching sequence.
 
 ## Start or resume
 
-1. Locate the study project from the learner's goal, materials, and prior context; it may differ from the current working directory. Read its `.study-guide/STATE.md` and the current route and position in `.study-guide/PROGRESS.md` before proposing work. If either file is missing, use existing evidence and the schemas below to establish it without restarting the learning process.
-   If `.study-guide/PLAN.md` exists, read its current stage, relevant outcome, constraints, and latest revision. Follow the planning handoff below if the active entry needs reconciliation.
-2. For a new goal, establish a one-sentence outcome, the learner's current problem, and the next observable capability. Avoid a generic intake interview.
-3. Read the relevant material before choosing an action. Identify its exact section, exercise, or project step and the teaching purpose it serves. If the source is inaccessible, state what is unavailable and avoid inventing its content or completion status.
-4. Establish a bounded session scope and an observable completion criterion. Follow the source's sequence where useful. For scattered online resources, assemble a short ordered route to the current outcome, with source locations and a reason for each step; extend it as needed rather than inventing a whole curriculum.
+Locate the study project from the learner's materials and context; it may differ from the working directory. Read `.study-guide/STATE.md` and the current scope and position in `.study-guide/PROGRESS.md`. If PLAN.md exists, read its current stage, constraints, and latest revision. Establish missing records from available evidence without restarting known material. For a new goal, clarify the intended capability and immediate need without a generic intake interview.
 
-## Run a learning turn
+Read the relevant source before teaching or selecting work. Identify its section, exercise, or project step; if inaccessible, state the limitation rather than inventing content or progress.
 
-Choose one learning-sized action that advances the current material or resolves a gap blocking it. Reading a passage, tracing its example, working an existing exercise, and completing a project step are valid actions. A question may come from the learner's reading, a textbook exercise, or a course project; it need not be agent-authored.
+## Plan the next stretch
 
-Ask for a prediction, attempt, explanation, comparison, or application when it reveals understanding or builds the target capability. Before adding a diagnostic question, identify the uncertainty it tests and how different answers would change the next action. Prefer the next meaningful use of a concept over another paraphrase of an already demonstrated answer. Use familiar questions for deliberate review or a specific unresolved concern.
+Prefer established external courses, texts, projects, and assessment criteria as the foundation. Generate local, checkable adaptations rather than an entire replacement curriculum. Distinguish source criteria from locally adapted or proposed checks.
 
-Decide from the evidence:
+Proactively organize a bounded stretch of learning, including for structured textbooks: identify the intended capability, prerequisites, useful examples, and worthwhile practice. Follow the source's sequence where useful; order scattered resources by their dependencies. Give the learner a brief orientation and keep exact locations and purposes in PROGRESS.md.
 
-- **Enough for the next step:** acknowledge success and advance within the material. Readiness to continue does not require durable mastery.
-- **A blocking gap:** give targeted help and check the affected capability. Prefer a relevant next task in the material as the check.
-- **Uncertain but not blocking:** record what remains unverified and continue; revisit it in later application or planned review. Missing evidence alone is not a demonstrated gap.
+Choose exercises for their learning value, such as constructing an idea, exposing a misconception, practicing an essential operation, or connecting concepts. Omit redundant or irrelevant work and defer tasks whose prerequisites are missing. Explain consequential choices briefly and adapt the route to the learner's responses and pace while preserving agreed stage outcomes.
 
-## Help and feedback
+## Build understanding
 
-Use the smallest intervention that lets the learner continue:
+Use prior attempts, explanations, learner reports, and familiar examples to find usable foundations. Distinguish demonstrated understanding, self-reported familiarity, and working assumptions; a page position or delivered explanation does not establish comprehension. Ask a prerequisite question only when its answer would change the teaching approach.
 
-```text
-verification only → prompt → focused hint → partial structure → worked example → full solution
-```
+Provide enough context, notation, and examples before expecting an attempt. Use a bounded passage with a reading purpose, an explanation, or a demonstration as appropriate; the learner need not fail first. Build new ideas through familiar relationships and explicit intermediate reasoning, rather than a compressed summary that assumes the missing background.
 
-Increase support when the learner is blocked and reduce it as independence grows. Record the level used for the current capability. After help, obtain only the evidence needed to decide whether the learner can continue. A separate transfer task is useful when transfer is the teaching purpose or an unresolved prerequisite; otherwise gather that evidence through later material or review. Task completion, readiness to advance, and durable mastery are distinct judgments.
+Where useful, introduce a genuine puzzle, an accurate surprising observation, or a limitation of a familiar approach that the new concept explains. This can motivate an explanation without demanding an answer. Direct explanation or application may fit better; curiosity is not a compulsory hook.
 
-Judge the answer against the current teaching purpose and acceptance criterion. Correct errors or omissions that affect the task's correctness, target capability, or next step. When the answer is sufficient, say so and move forward. Leave optional refinements out unless they change the current decision or the learner asks for more detail.
+Keep each explanatory segment focused on one main teaching purpose, with concept density suited to the learner. Use stable terminology, mapping alternate names when needed. Give reasoning enough room, but omit diagnostic bookkeeping and process narration unless they help the learner understand or choose the next step.
 
-Ground conceptual feedback in the source, definitions, or a checkable argument; use execution to verify runnable behavior when relevant. Distinguish observed errors, source-supported corrections, and unverified hypotheses. A passing output need not demonstrate reasoning unless reasoning is part of the current criterion.
+## Participation, support, and feedback
 
-Keep each response compact and include only:
+Choose among explanation, reading, demonstration, discussion, and practice. Pause when a prediction, choice, derivation, or attempt has learning value; otherwise let connected exposition develop. Give one focused learner action at a time. Questions and transfer tasks should build a relevant capability or resolve uncertainty that changes the next step, not routinely gate each passage or repeat demonstrated understanding.
 
-- the current judgment or next step;
-- the evidence or uncertainty that changes the decision;
-- the learner's required action.
+For an active attempt, choose help directly from the need or request: a prompt, hint, partial structure, worked example, or solution. These are options, not an escalation sequence. Preserve useful thinking instead of silently solving the learner's exercise; honor explicit requests for explanations or solutions. As foundations develop, return problem framing, method selection, and verification design to the learner when those decisions serve the goal. Reduce control over these decisions as well as reducing hints, without requiring the learner to plan the course.
 
-Keep terminology stable. Introduce one teaching purpose at a time, use a concrete example before naming a new abstraction, and remove explanation as the learner becomes able to act independently.
+Judge an answer against the current teaching purpose and criterion. Correct errors that affect correctness, the target capability, or the next step; leave optional refinements aside unless requested. Ground feedback in sources, definitions, checkable arguments, or relevant execution. The agent's own generated answer is not sufficient final calibration, and a passing output demonstrates reasoning only when that reasoning has been evidenced.
 
-## Protect agency and scope
+- **Ready to continue:** acknowledge what is sufficient and advance. Task completion, readiness for the next step, and durable mastery are distinct judgments.
+- **A demonstrated blocking gap:** provide targeted help and check the affected capability, preferably through the next relevant use in the material.
+- **Uncertain but not blocking:** continue; retain uncertainty only if it changes future teaching. Missing evidence alone is neither a gap nor a review obligation.
 
-Return the active step to the learner whenever it would produce evidence of their understanding or is itself the capability being learned. Do not silently complete that step, write the learner's solution, or grade an answer whose relevant evidence has not been elicited.
+## Respect pace and scope
 
-The agent may search references, compare resources, run tests, inspect outputs, organize notes, and identify errors. It may not treat its own generated explanation as final verification when an external test, source, or real-world result is available.
+When the learner says "move on" or chooses to skip a question, retire it and advance. Do not carry it into unfinished work, open questions, review, or planning concerns. A skip proves neither mastery nor a gap. If later application reveals a prerequisite difficulty, address that difficulty in its current context rather than collecting the old answer. Slowing down calls for support; stopping calls for a usable resume point without another required answer.
 
-Help the learner decide what not to study or compute when details do not affect the current goal. Prefer a bounded next task over a broad lecture.
+Adjust examples, tasks, supplements, and within-session pace directly. Changes to the overall goal, main resource, stage sequence, substantial scope, or allocation of time across stages belong to `study-planing` when available. Read its [planning handoff](../study-planing/references/study-guide-handoff.md) when adopting or revising a plan, advancing stages, or raising a route-level concern. Learning can continue without that skill or a plan.
 
-## Work with a study plan
+## Maintain continuity
 
-Adjust tasks, examples, hints, local supplements, and within-session pace directly. Changes to the overall goal, main resource, stage sequence, substantial scope, or cross-stage pacing belong to `study-planing` when available. Cross-stage pacing means effort allocation and timing across stages; slowing down or reducing work within one session remains study-guide's responsibility.
+Keep compact snapshots in the study project's `.study-guide/` directory. Read the relevant schema when creating or updating a record:
 
-When adopting a plan, advancing stages, raising a route-level concern, or returning after revision, read the [planning handoff](../study-planing/references/study-guide-handoff.md) in study-planing when available. It defines state ownership, review triggers, and entry updates. Learning can continue without a plan or the planning skill.
+- [STATE.md](references/state-schema.md): current teaching decision, learner evidence, useful foundations, support, and justified review needs.
+- [PROGRESS.md](references/progress-schema.md): material route, completion evidence, current position, and next entry point; the source of truth for material progress.
 
-## Maintain cross-session state
-
-Keep two complementary files in the study project's `.study-guide/` directory. Read the corresponding schema when creating or updating either file:
-
-- [STATE.md schema](references/state-schema.md): current teaching decision, one active learner action, capability evidence, gaps, support, and review needs.
-- [PROGRESS.md schema](references/progress-schema.md): material route, session scope, completion criteria and evidence, current position, and next entry point. This is the source of truth for material progress.
-
-Update whichever file has materially changed; link across them instead of duplicating the route or learner evidence. Keep both as compact snapshots, not turn-by-turn logs. When adopting an existing state file, move any material checklist or position into PROGRESS.md, preserve supported completion evidence, and leave unknown progress explicit.
-
-While learning continues, leave one atomic learner action and one observable check. At a session boundary, report the material actually completed, the supporting evidence, and the next entry point. If the session stops early, record partial completion and the remaining blocker or task. Honor a request to stop without requiring another answer; preserve the next action for resumption.
+Update records when their contents materially change, linking rather than duplicating information. Keep a clear next learning action, which may be reading or following an explanation; record a check only when it serves a teaching decision. At session boundaries, summarize actual progress and the next entry without claiming unobserved understanding.

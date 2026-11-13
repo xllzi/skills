@@ -23,7 +23,7 @@ Apart from advancing the current-stage pointer through the agreed route and mark
 
 1. study-planing leaves a current stage, relevant source scope, completion criterion, and review conditions. On an existing project, it links to the real resume point rather than resetting the learner to the start.
 2. study-guide reads the relevant plan sections at startup and after material planning changes. Expand only the near-term stage into material units. When a plan exists, associate units with stable stage IDs using the optional Stage column in PROGRESS.md; do not force a mapping for unrelated exploratory work or reconstruct missing history.
-3. Set a bounded session scope from the stage and actual stopping point. Keep exactly one active learner action and one observable check in STATE.md. Its Goal is the current capability; the overall goal stays in PLAN.md.
+3. Set a bounded session scope from the stage and actual stopping point. Keep one focused next learning action in STATE.md; reading or following an explanation is valid. Include a check only when it serves a teaching decision, not as a mandatory pause after exposition. Its Goal is the current capability; the overall goal stays in PLAN.md.
 4. Update material completion and capability evidence where they belong. At a planned stage boundary, check the criterion against that evidence and advance PLAN.md's current-stage pointer when the established route calls for it. Do not turn routine progression into a mandatory planning session; surface only review conditions that could change the next decision.
 
 A trial uses the same learning loop, with a bounded material entry and a stated fit question. It does not require a whole-course plan. Preserve the trial's evidence if a longer route is later adopted.
