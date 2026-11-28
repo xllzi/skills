@@ -1,0 +1,42 @@
+# {{wiki_name}}
+
+## Local conventions
+
+- Domain: {{domain}}
+- Writing language: {{language}}. Preserve the original language of captured materials and direct quotations.
+- Tools: use local file reads, writes and text search. Standard Markdown works in Obsidian and other editors.
+- Keep knowledge from publications, personal judgments, conversations, experiments and project experience here. Track tasks, project status and schedules elsewhere.
+
+## Layout
+
+Paths below are relative to this file.
+
+| Path | Contents |
+| --- | --- |
+| `raw/` | Original materials and programmatic captures, preserved as acquired |
+| `raw/assets/` | Supporting files, images and attachments |
+| `wiki/sources/` | One page per distinct raw material |
+| `wiki/entities/` | People, organizations, tools and other identifiable objects |
+| `wiki/concepts/` | Ideas, mechanisms and methods |
+| `wiki/syntheses/` | Comparisons, analyses and judgments organized around a question |
+| `wiki/index.md` | One relative Markdown link and one sentence per knowledge page, grouped by type |
+| `wiki/log.md` | Append-only activity history for ingest, query and lint |
+
+## Knowledge pages
+
+Choose a coherent subject for each page. Use a descriptive title and filename. Qualify collisions by subject, author or edition. Use relative Markdown links from the referring file, with heading anchors when useful.
+
+Use YAML frontmatter for knowledge pages. Set `type` to `source`, `entity`, `concept` or `synthesis`. Record `created` and `updated` as YYYY-MM-DD dates and `tags` as a list (it may be empty). Preserve the creation date and change the update date on substantive edits. Add `aliases` as a list when alternate names aid retrieval.
+
+On a source page also record `raw` (path relative to the source page), `material_type` (e.g. article, book, conversation or experiment), `author` and `source_date` when known, and `url` if there is an external source URL. Link the raw file in the body so readers can open it. Use the body to serve the page's purpose:
+
+- **Source** — identify and summarize this material, state relevant conditions and capture limits, and give locators for important findings.
+- **Entity** — identify the object, explain its relevance and relate what the available sources establish about it.
+- **Concept** — explain the idea or mechanism across sources, including the conditions under which it applies.
+- **Synthesis** — state the question and current judgment, compare the evidence, and expose material uncertainty or competing interpretations.
+
+Place evidence near consequential claims. Label model inferences and preserve meaningful disagreements with their conditions and sources.
+
+## Activity logging
+
+Append entries only to `wiki/log.md`. Use the heading `## [YYYY-MM-DD] ingest | Title`, substituting `query` or `lint` as appropriate. Record the scope, outcome, links to relevant pages, and any material gaps. Mark partial work as partial.

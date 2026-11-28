@@ -1,0 +1,4 @@
+interface:
+  display_name: "LLM Wiki"
+  short_description: "Ingest sources, query evidence, and maintain a local wiki"
+  default_prompt: "Use $llm-wiki to ingest this article into my wiki and show which pages it changes."
