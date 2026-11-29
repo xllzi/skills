@@ -15,7 +15,7 @@ Paths below are relative to this file.
 | --- | --- |
 | `raw/` | Original materials and programmatic captures, preserved as acquired |
 | `raw/assets/` | Supporting files, images and attachments |
-| `wiki/sources/` | One page per distinct raw material |
+| `wiki/sources/` | One provenance page per distinct retained raw material |
 | `wiki/entities/` | People, organizations, tools and other identifiable objects |
 | `wiki/concepts/` | Ideas, mechanisms and methods |
 | `wiki/syntheses/` | Comparisons, analyses and judgments organized around a question |
@@ -24,19 +24,33 @@ Paths below are relative to this file.
 
 ## Knowledge pages
 
+Make entity, concept and synthesis pages usable without opening raw materials. Within their stated scope and assumed reader background, include the explanations, conditions, examples and reasoning needed to understand and use the knowledge. Link to other knowledge pages for prerequisites. Keep raw for verification and further detail. Preserve useful substance from accepted contributions; a source summary and link do not substitute for an explanation.
+
 Choose a coherent subject for each page. Use a descriptive title and filename. Qualify collisions by subject, author or edition. Use relative Markdown links from the referring file, with heading anchors when useful.
 
 Use YAML frontmatter for knowledge pages. Set `type` to `source`, `entity`, `concept` or `synthesis`. Record `created` and `updated` as YYYY-MM-DD dates and `tags` as a list (it may be empty). Preserve the creation date and change the update date on substantive edits. Add `aliases` as a list when alternate names aid retrieval.
 
 On a source page also record `raw` (path relative to the source page), `material_type` (e.g. article, book, conversation or experiment), `author` and `source_date` when known, and `url` if there is an external source URL. Link the raw file in the body so readers can open it. Use the body to serve the page's purpose:
 
-- **Source** — identify and summarize this material, state relevant conditions and capture limits, and give locators for important findings.
-- **Entity** — identify the object, explain its relevance and relate what the available sources establish about it.
-- **Concept** — explain the idea or mechanism across sources, including the conditions under which it applies.
-- **Synthesis** — state the question and current judgment, compare the evidence, and expose material uncertainty or competing interpretations.
+- **Source** — identify and summarize this material, state its accepted contribution and relevant evidence or capture limits, and give locators for important findings.
+- **Entity** — explain what the object is, its relevant structure or behavior, and its relationships to other objects, with enough detail for the page's purpose.
+- **Concept** — define the idea, explain how or why it works and when it applies, and include examples or derivations where needed for understanding.
+- **Synthesis** — state the question and current judgment, develop the comparison and reasoning from the evidence, and explain material uncertainty or competing interpretations.
+
+Use these purposes to guide depth, not as mandatory headings or a length quota. Mark genuine knowledge gaps rather than inventing facts or silently adding model background knowledge to appear complete.
 
 Place evidence near consequential claims. Label model inferences and preserve meaningful disagreements with their conditions and sources.
 
+## Selection and completion
+
+During ingest, judge relevance, substantive contribution, credibility of individual claims and added value relative to existing knowledge. Accept all or part, defer for missing context, or skip with a brief reason. Short notes and personal observations may be useful; polish and length are not admission criteria. Preserve worthwhile unanswered questions as questions. Keep captured originals unchanged even when only part is accepted. Saving material does not endorse all its claims, and creating a source page does not complete integration.
+
+During ingest and lint, read the relevant entity, concept and synthesis pages without opening source links. Check whether readers can understand the content, follow the reasoning and use it for the stated purpose through knowledge pages alone. Compare accepted contributions with the resulting pages for lost substance, then verify claims and links. Repair from available evidence or report specific gaps and partial integration. Prioritize knowledge quality over file coverage or graph connectivity; never delete raw merely to satisfy quality checks.
+
 ## Activity logging
 
-Append entries only to `wiki/log.md`. Use the heading `## [YYYY-MM-DD] ingest | Title`, substituting `query` or `lint` as appropriate. Record the scope, outcome, links to relevant pages, and any material gaps. Mark partial work as partial.
+Append entries only to `wiki/log.md`. Use the heading `## [YYYY-MM-DD] ingest | Title`, substituting `query` or `lint` as appropriate. Record the scope, knowledge added or revised, links to relevant pages, and material selection decisions with reasons and gaps. Distinguish captured material from integrated knowledge. Mark partial work as partial and identify what remains.
+
+## Symbols and Language
+- Do not use symbols `·`, `「`, or `」`.
+- Do not use emoji
