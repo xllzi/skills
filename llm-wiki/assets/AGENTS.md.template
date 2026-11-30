@@ -19,12 +19,18 @@ Paths below are relative to this file.
 | `wiki/entities/` | People, organizations, tools and other identifiable objects |
 | `wiki/concepts/` | Ideas, mechanisms and methods |
 | `wiki/syntheses/` | Comparisons, analyses and judgments organized around a question |
+| `wiki/assets/` | Images and other explanatory assets needed to read knowledge pages without raw |
 | `wiki/index.md` | One relative Markdown link and one sentence per knowledge page, grouped by type |
 | `wiki/log.md` | Append-only activity history for ingest, query and lint |
+| `.wiki-work/ingest.md` | Mutable ingestion state for multi-source or interrupted work, outside the knowledge pages |
 
 ## Knowledge pages
 
 Make entity, concept and synthesis pages usable without opening raw materials. Within their stated scope and assumed reader background, include the explanations, conditions, examples and reasoning needed to understand and use the knowledge. Link to other knowledge pages for prerequisites. Keep raw for verification and further detail. Preserve useful substance from accepted contributions; a source summary and link do not substitute for an explanation.
+
+Extract supported principles and relationships from cases, reconstruct the reasoning, and explain the subject directly. Keep descriptions of source contents, capture limits and editorial decisions on source pages or in the log. Retain conditions that change the answer beside the claim. Do not require universal applicability: a well-explained conditional lesson or personal observation can be useful knowledge.
+
+Preserve the code, formulas, worked examples and visual context needed for understanding. Inspect essential figures with available tools; record an actual access failure rather than guessing from captions. Embed required figures as attributed copies in `wiki/assets/` or accurately reconstruct their content in the wiki. Define code inputs and relevant data structures, explain the steps, and distinguish examples or deductions from observations. Check prose, code, diagrams and conclusions for agreement and meaningful boundary cases.
 
 Choose a coherent subject for each page. Use a descriptive title and filename. Qualify collisions by subject, author or edition. Use relative Markdown links from the referring file, with heading anchors when useful.
 
@@ -45,12 +51,21 @@ Place evidence near consequential claims. Label model inferences and preserve me
 
 During ingest, judge relevance, substantive contribution, credibility of individual claims and added value relative to existing knowledge. Accept all or part, defer for missing context, or skip with a brief reason. Short notes and personal observations may be useful; polish and length are not admission criteria. Preserve worthwhile unanswered questions as questions. Keep captured originals unchanged even when only part is accepted. Saving material does not endorse all its claims, and creating a source page does not complete integration.
 
-During ingest and lint, read the relevant entity, concept and synthesis pages without opening source links. Check whether readers can understand the content, follow the reasoning and use it for the stated purpose through knowledge pages alone. Compare accepted contributions with the resulting pages for lost substance, then verify claims and links. Repair from available evidence or report specific gaps and partial integration. Prioritize knowledge quality over file coverage or graph connectivity; never delete raw merely to satisfy quality checks.
+Count a useful explanation, example, implementation, derivation or boundary condition as added value even when it supplies no independent corroboration. Organize writing in coherent topic batches while retaining decisions for each source. Track dense or unread sections explicitly.
+
+During ingest and lint, answer concrete reader questions using only knowledge pages and their assets: explain the mechanism and work through a suitable example, decision or distinction. Identify the page sections that support the answer. Then compare accepted contributions with the resulting pages for lost substance, verify claims and links, and repair failures. Record the question, answer location and remaining gaps rather than merely saying the page was reread. Prioritize knowledge quality over file coverage or graph connectivity; never delete raw merely to satisfy quality checks.
+
+## Long work and synthesis
+
+For multi-source or interrupted work, initialize `.wiki-work/ingest.md` before drafting, with the reader goal, source inventory and first batch. Maintain topic batches, source dispositions, accepted contributions and destination sections, attachment access, synthesis candidates, review results and next action there. Complete and review a substantive page early as a reference for explanatory depth. Update the record after each batch. On resumption, reread these conventions, the skill's quality goal, the working record, reference page and last completed pages. Continue authorized work after reporting progress; pause only for a material decision or blocker. Reconcile pending, partial and deferred topics before claiming the whole request complete; report partial completion while accepted contributions, unread in-scope material or justified syntheses remain unfinished. For a small single-source operation without a working record, put its review result in the log.
+
+After each batch and at final reconciliation, look across current and existing sources for shared mechanisms, complementary explanations, contrasts, prerequisites and conflicts. Record candidate questions and the contributions that connect them. Explain the relationship in an existing page or create a synthesis when a distinct question warrants it. Develop the reasoning and applicability limits; a source digest or list of links is insufficient. Revisit unfinished candidates, and record specific reasons when no additional synthesis is justified. Do not impose a page quota or invent connections.
+
+If the working record is missing or stale, reconstruct it from sources, pages and logs, keeping uncertain progress partial until checked. Existing files or completion claims alone do not establish integration.
 
 ## Activity logging
 
 Append entries only to `wiki/log.md`. Use the heading `## [YYYY-MM-DD] ingest | Title`, substituting `query` or `lint` as appropriate. Record the scope, knowledge added or revised, links to relevant pages, and material selection decisions with reasons and gaps. Distinguish captured material from integrated knowledge. Mark partial work as partial and identify what remains.
 
 ## Symbols and Language
-- Do not use symbols `·`, `「`, or `」`.
-- Do not use emoji
+- Avoid `·`, `「`, `」` and emoji in newly authored prose. Preserve raw captures, direct quotations, code, formulas and source titles as written.
