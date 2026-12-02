@@ -1,6 +1,6 @@
 # Ingestion working record
 
-Keep this outside `wiki/`. Update it during the build; append historical outcomes to `wiki/log.md`. Use as many rows and sections as the task needs. Preserve unresolved entries across turns.
+Use only when coordination or recovery warrants long-work tracking, not merely because more than one source exists. For a small focused ingest, use source pages and a brief activity log instead. Keep this outside `wiki/`. Update it during the build; append historical outcomes to `wiki/log.md`. Use as many rows and sections as the task needs. Preserve unresolved entries across turns.
 
 ## Reader and purpose
 
@@ -25,9 +25,11 @@ Use status `pending`, `partial`, `integrated`, `skipped` or `deferred`. Record u
 
 ## Reader checks and reconciliation
 
-| Page / batch | Concrete reader question | Answer location and outcome | Remaining gap |
+| Page / batch | Reader question and answer location | Reading obstacle: passage, missing context, effect | Repair / reread result or remaining gap |
 | --- | --- | --- | --- |
 
+- Reader pass: knowledge pages and explicit wiki prerequisites only; no raw, source pages, execution records or prepared answers. Distinguish a fresh reviewer from author rereading.
+- Evidence pass: source contributions checked after reading; important exclusions explained rather than hidden by a narrower acceptance list.
 - Unfinished or deferred topic batches:
 - Unresolved synthesis candidates:
 - Last reviewed pages and log entry:
