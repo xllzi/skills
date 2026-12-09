@@ -14,7 +14,6 @@ Paths below are relative to this file.
 | Path | Contents |
 | --- | --- |
 | `raw/` | Original materials and programmatic captures, preserved as acquired |
-| `raw/assets/` | Supporting files, images and attachments |
 | `wiki/sources/` | One provenance page per distinct retained raw material |
 | `wiki/entities/` | People, organizations, tools and other identifiable objects |
 | `wiki/concepts/` | Ideas, mechanisms and methods |
