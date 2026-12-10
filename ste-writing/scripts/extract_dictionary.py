@@ -1,221 +1,116 @@
 #!/usr/bin/env python3
-"""Extract the ASD-STE100 dictionary (part 2) into ste_dictionary.json.
+"""Rebuild the column-one lookup index from the supplied Issue 9 PDF (Poppler)."""
 
-Usage:
-    python3 extract_dictionary.py /path/to/ASD-STE100_ISSUE9.pdf [out.json]
-
-Requires pdftotext (poppler). The source PDF is not distributed with this
-skill; the extracted ste_dictionary.json is what ste_lint.py uses at run
-time. Layout notes: UPPERCASE headwords are approved words, lowercase
-headwords are not approved (their column 2 gives approved alternatives).
-"""
+import argparse
+from collections import defaultdict
+from hashlib import sha256
 import json
+from pathlib import Path
 import re
 import subprocess
-import sys
-import tempfile
+import xml.etree.ElementTree as ET
 
 
-
-POS = r"(?:n|v|adj|adv|prep|conj|pron|art|num)"
-ENTRY_RE = re.compile(rf"^([A-Za-z][A-Za-z'’\- ]*?) *\(({POS})\)(.*)$")
-WORD_ONLY_RE = re.compile(r"^[A-Za-z][A-Za-z'’\- ]+$")
-POS_ONLY_RE = re.compile(rf"^\(({POS})\)$")
-PAGE_RE = re.compile(r"^Page 2-")
-NOISE = (
-    "Issue 9", "2025-01-15", "Part 2 - Dictionary",
-    "ASD-STE100 Simplified Technical English",
-    "ASD STE100 Simplified Technical English",
-)
-MARKER_RE = re.compile(r"\((?:n|v|adj|adv|prep|conj|pron|art|num|TN|TV)\)\.?$")
-CAPS_RE = re.compile(r"^[A-Z0-9][A-Z0-9 ,''’/&+.()\-]*\.?$")
+FIRST, LAST = 149, 434
+ROLE = re.compile(r"\((art|adj|adv|conj|n|prep|pron|v|prefix)\)")
+PHRASES_WITHOUT_ROLE = {"FOR EXAMPLE", "such as"}
 
 
-def is_caps(text):
-    text = MARKER_RE.sub("", text).strip()
-    return bool(CAPS_RE.match(text)) and any(c.isalpha() for c in text)
+def first_column(page):
+    words = page.findall(".//{*}word")
+    # The left and right pages have different margins. Read the column boundary
+    # from each page's table header. Help notes have a different font height.
+    edge = next(float(w.get("xMin")) for w in words
+                if w.text == "Approved" and float(w.get("yMin")) < 90)
+    lines = defaultdict(list)
+    for word in words:
+        x, y = float(word.get("xMin")), float(word.get("yMin"))
+        height = float(word.get("yMax")) - y
+        if x < edge - 4 and 90 < y < 720 and height < 12:
+            lines[round(y, 1)].append((x, word.text))
+    cell = []
+    previous = 0
+    for y, words_on_line in sorted(lines.items()):
+        # Wrapped lines use 12 pt leading. A new row has a larger gap.
+        if cell and y - previous > 14:
+            yield cell
+            cell = []
+        cell.append(" ".join(w for _, w in sorted(words_on_line)))
+        previous = y
+    if cell:
+        yield cell
 
 
-def is_noise(stripped):
-    return (not stripped or PAGE_RE.match(stripped)
-            or any(stripped.startswith(n) for n in NOISE)
-            or stripped in ("Word", "(part of speech)", "ALTERNATIVES",
-                            "STE EXAMPLE", "Non-STE example", "Blank Page"))
+def entry(lines, page_number):
+    # These column-one wraps split a single word (e.g. ELECTROMAG-/NETIC).
+    cell = re.sub(r"(?<=[A-Z])-\n(?=[A-Z])", "", "\n".join(lines))
+    role = ROLE.search(cell)
+    if role is None:
+        cell = cell.replace("\n", " ")
+        if cell not in PHRASES_WITHOUT_ROLE:
+            raise ValueError(f"Unrecognized cell on page {page_number}: {cell}")
+        return [cell, "", page_number, []]
+    head = " ".join(cell[:role.start()].split())
+    endings = cell[role.end():]
+    # Indexed cross-references such as "case (in case of)" apply to the phrase.
+    qualifier = re.fullmatch(r"(.+?) \((.+?)\s*\)", head)
+    alternatives = []
+    if qualifier:
+        base, phrase = qualifier.groups()
+        if phrase.startswith("or "):
+            head, alternatives = base, [phrase[3:]]
+        elif phrase in {"that", "from"}:
+            head = f"{base} {phrase}"
+            # A separate headword governs the base sense of "prevent".
+            if phrase == "that":
+                alternatives = [base]
+        else:
+            head = phrase.strip()
+    endings = endings.replace("also ", "").translate(str.maketrans("", "", "()"))
+    # OCCUR and PROTRUDE use one line per form without printed commas.
+    # Multi-word verb forms such as MADE SURE occur on the same line.
+    forms = [f.strip() for f in re.split(r"[,\n]", endings) if f.strip()]
+    if any(not f.isupper() for f in forms):
+        raise ValueError(f"Unexpected form on page {page_number}: {forms}")
+    return [head, role[1], page_number,
+            list(dict.fromkeys(f for f in alternatives + forms if f != head))]
+
+
+def extract(pdf):
+    result = subprocess.run(
+        ["pdftotext", "-bbox", "-f", str(FIRST), "-l", str(LAST), str(pdf.resolve()), "-"],
+        check=True, stdout=subprocess.PIPE,
+    )
+    pages = ET.fromstring(result.stdout).findall(".//{*}page")
+    if len(pages) != LAST - FIRST + 1:
+        raise ValueError("Expected the alphabetic tables on PDF pages 149 through 434.")
+    entries = [entry(lines, number) for number, page in enumerate(pages, FIRST)
+               for lines in first_column(page)]
+    if entries[0][0] != "A" or entries[-1][0] != "zero":
+        raise ValueError("Unexpected table boundaries. Supply ASD-STE100 Issue 9.")
+    return entries
 
 
 def main():
-    pdf = sys.argv[1] if len(sys.argv) > 1 else None
-    if not pdf:
-        sys.exit(__doc__)
-    out_path = (sys.argv[2] if len(sys.argv) > 2
-                else "ste_dictionary.json")
-    with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".txt", delete=False, encoding="utf-8") as tmp:
-        subprocess.run(["pdftotext", "-layout", pdf, tmp.name], check=True)
-        lines = open(tmp.name, encoding="utf-8").read().splitlines()
-
-    # Start after the intro (page 2-0-16 footer), at the first table header.
-    start = None
-    seen_20 = False
-    for i, ln in enumerate(lines):
-        if re.match(r"^Page 2-0-16", ln.strip()):
-            seen_20 = True
-        if seen_20 and "Approved meaning/" in ln:
-            start = i
-            break
-    if start is None:
-        sys.exit("dictionary start not found")
-
-    approved = {}
-    not_approved = {}
-
-    cur = None
-    cur_kind = None
-    c2 = c3 = 19, 49
-    in_restricted = False
-
-    def new_entry(word, pos, rest, col2):
-        nonlocal cur, cur_kind, in_restricted
-        in_restricted = False
-        word = " ".join(word.split())
-        if word[0].islower():
-            cur_kind = "not"
-            cur = not_approved.setdefault(
-                word, {"pos": [], "alternatives": []})
-            if pos not in cur["pos"]:
-                cur["pos"].append(pos)
-        else:
-            cur_kind = "ok"
-            cur = approved.setdefault(
-                word, {"pos": [], "meanings": [], "forms": [], "restricted": []})
-            if pos not in cur["pos"]:
-                cur["pos"].append(pos)
-            if rest:
-                cur["forms"].extend(
-                    f.strip(" .,") for f in rest.split(",")
-                    if f.strip(" .,") and is_caps(f.strip(" .,")))
-        if col2:
-            add_col2(col2)
-
-    def add_col2(text):
-        nonlocal in_restricted
-        low = text.rstrip(".").lower()
-        if low.startswith("for other"):
-            in_restricted = True
-            return
-        if cur_kind == "not":
-            if is_caps(text):
-                cur["alternatives"].append(text.rstrip("."))
-            else:
-                cur.setdefault("notes", []).append(text)
-        else:
-            if in_restricted and is_caps(text):
-                cur["restricted"].append(text.rstrip("."))
-            else:
-                cur["meanings"].append(text)
-
-    def peek_pos_only(idx):
-        """Next meaningful line's col1 is a bare '(pos)'?"""
-        j = idx + 1
-        while j < len(lines):
-            s = lines[j].strip()
-            if is_noise(s) or "Approved meaning/" in lines[j]:
-                j += 1
-                continue
-            m = POS_ONLY_RE.match(lines[j][:c2].strip())
-            return m.group(1) if m else None
-        return None
-
-    i = start
-    while i < len(lines):
-        ln = lines[i].rstrip()
-        stripped = ln.strip()
-
-        if "Approved meaning/" in ln:
-            c2 = ln.index("Approved")
-            nxt = lines[i + 1] if i + 1 < len(lines) else ""
-            if "STE EXAMPLE" in nxt:
-                c3 = nxt.index("STE EXAMPLE")
-                i += 2
-                continue
-            i += 1
-            continue
-        if is_noise(stripped):
-            i += 1
-            continue
-
-        col1 = ln[:c2].strip()
-        col2 = ln[c2:c3].strip() if len(ln) > c2 else ""
-        i += 1
-
-        m = ENTRY_RE.match(col1)
-        if m:  # Pattern A: "word (pos)" on one line
-            new_entry(m.group(1).strip(), m.group(2), m.group(3).strip(), col2)
-            continue
-        if WORD_ONLY_RE.match(col1):  # Pattern B: pos wrapped to next line
-            pos = peek_pos_only(i - 1)
-            if pos:
-                new_entry(col1, pos, "", col2)
-                continue
-        if cur is None:
-            continue
-        if POS_ONLY_RE.match(col1):
-            col1 = ""  # wrapped pos of a Pattern B headword: treat as empty
-        if col1:
-            if cur_kind == "ok":
-                chunk = col1.replace("(also", "").replace(")", "")
-                for f in chunk.split(","):
-                    f = f.strip(" .,")
-                    if f and is_caps(f):
-                        cur["forms"].append(f)
-            continue
-        if col2:
-            add_col2(col2)
-
-    for ent in approved.values():
-        ent["meanings"] = [" ".join(ent["meanings"])] if ent["meanings"] else []
-        ent["forms"] = sorted(set(ent["forms"]))
-
-    ANY_MARKER_RE = re.compile(r"\((?:n|v|adj|adv|prep|conj|pron|art|num|TN|TV)\)")
-    vocab = set(approved)
-    for ent in approved.values():
-        vocab.update(ent["forms"])
-
-    def clean(alts):
-        # Join consecutive bare fragments when the previous one is a single
-        # word: pdf layout can split one alternative ("INCORRECTLY ADJUSTED")
-        # across rows.
-        joined = []
-        for a in alts:
-            if joined and " " not in joined[-1] \
-                    and not ANY_MARKER_RE.search(joined[-1]) \
-                    and not ANY_MARKER_RE.search(a):
-                joined[-1] += " " + a
-            else:
-                joined.append(a)
-        # Keep bare (unmarked) alternatives only when every word is approved
-        # vocabulary ("GO INTO", "MORE THAN"); drop example-text bleed.
-        out = []
-        for a in joined:
-            a = re.split(r" {2,}", a)[0].strip()  # cut example-column bleed
-            if not a:
-                continue
-            if not ANY_MARKER_RE.search(a):
-                words = re.findall(r"[A-Za-z'’]+", a)
-                if not words or any(w.upper() not in vocab for w in words):
-                    continue
-            out.append(a)
-        return out
-
-    for ent in not_approved.values():
-        ent["alternatives"] = clean(ent["alternatives"])
-    for ent in approved.values():
-        ent["restricted"] = clean(ent["restricted"])
-
-    out = {"approved": approved, "not_approved": not_approved}
-    json.dump(out, open(out_path, "w"), indent=1, ensure_ascii=False, sort_keys=True)
-    print(f"wrote {out_path}")
-    print(f"approved: {len(approved)}  not-approved: {len(not_approved)}")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pdf", type=Path)
+    parser.add_argument("out", nargs="?", type=Path,
+                        default=Path(__file__).with_name("ste_dictionary.json"))
+    args = parser.parse_args()
+    try:
+        entries = extract(args.pdf)
+        data = {
+            "source": "ASD-STE100 Issue 9 (2025-01-15), Part 2, column 1",
+            "sha256": sha256(args.pdf.read_bytes()).hexdigest(),
+            "columns": ["headword (original case)", "part of speech", "PDF page", "other forms"],
+        }
+        # One entry per line keeps the factual index small and its diffs readable.
+        header = json.dumps(data, indent=2)[:-2]
+        rows = ",\n".join("    " + json.dumps(row, ensure_ascii=False) for row in entries)
+        args.out.write_text(header + ',\n  "entries": [\n' + rows + "\n  ]\n}\n", encoding="utf-8")
+    except (OSError, ValueError, subprocess.CalledProcessError, StopIteration, ET.ParseError) as exc:
+        parser.exit(2, f"Dictionary extraction failed: {exc}\n")
+    print(f"Wrote {len(entries)} entries to {args.out}")
 
 
 if __name__ == "__main__":

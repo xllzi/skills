@@ -1,0 +1,13 @@
+{
+  "name": "Manufacturing work instruction example",
+  "terms": [
+    {"term":"fixture","kind":"noun","meaning":"The device that holds the part in position.","forms":["fixtures"],"aliases":["work holder"]},
+    {"term":"guard","kind":"noun","meaning":"The fitted cover over the moving parts.","forms":["guards"]},
+    {"term":"gage block","kind":"noun","meaning":"The specified dimensional reference.","forms":["gage blocks"]},
+    {"term":"workpiece","kind":"noun","meaning":"The part held in the fixture.","forms":["workpieces"]},
+    {"term":"burr","kind":"noun","meaning":"A raised edge left on the part.","forms":["burrs"]},
+    {"term":"deburr","kind":"verb","meaning":"To remove burrs from the workpiece.","forms":["deburrs","deburred"]},
+    {"term":"press brake","kind":"noun","meaning":"The machine that bends the workpiece.","forms":["press brakes"]},
+    {"term":"CYCLE HOLD","kind":"literal","meaning":"Exact machine control legend."}
+  ]
+}

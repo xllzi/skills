@@ -1,0 +1,16 @@
+{
+  "name": "Software operator documentation example",
+  "terms": [
+    {"term":"queue","kind":"noun","meaning":"The collection of jobs waiting for processing.","forms":["queues"],"aliases":["job backlog"]},
+    {"term":"job","kind":"noun","meaning":"A unit of scheduled work.","forms":["jobs"]},
+    {"term":"file","kind":"noun","meaning":"A named collection of stored data.","forms":["files"]},
+    {"term":"cache","kind":"noun","meaning":"The store for previously retrieved data.","forms":["caches"]},
+    {"term":"parser","kind":"noun","meaning":"The software component that reads structured input.","forms":["parsers"]},
+    {"term":"worker","kind":"noun","meaning":"The process that runs jobs from the queue.","forms":["workers"]},
+    {"term":"retry","kind":"verb","meaning":"To attempt the same software operation again.","forms":["retries","retried"]},
+    {"term":"save","kind":"verb","meaning":"To write the data to storage.","forms":["saves","saved"]},
+    {"term":"log","kind":"noun","meaning":"The software event record.","forms":["logs"]},
+    {"term":"Retry job","kind":"literal","meaning":"Exact button text."}
+  ],
+  "units":["MiB","GiB","KiB"]
+}

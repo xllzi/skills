@@ -1,0 +1,13 @@
+{
+  "name": "Aerospace maintenance example",
+  "terms": [
+    {"term":"access panel","kind":"noun","meaning":"The removable panel identified in the parts list.","forms":["access panels"],"aliases":["service hatch"]},
+    {"term":"latch","kind":"noun","meaning":"The fastener that holds the access panel closed.","forms":["latches"]},
+    {"term":"indicator light","kind":"noun","meaning":"The light that shows the state of the unit.","forms":["indicator lights"]},
+    {"term":"logbook","kind":"noun","meaning":"The aircraft maintenance record.","forms":["logbooks"]},
+    {"term":"landing gear","kind":"noun","meaning":"The aircraft assembly that supports the aircraft on the ground."},
+    {"term":"wheel chock","kind":"noun","meaning":"The block used to keep a wheel in position.","forms":["wheel chocks"]},
+    {"term":"towbar","kind":"noun","meaning":"The specified bar for towing this aircraft.","forms":["towbars"]},
+    {"term":"PANEL OPEN","kind":"literal","meaning":"Exact annunciator legend."}
+  ]
+}

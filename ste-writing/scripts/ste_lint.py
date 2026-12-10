@@ -1,628 +1,335 @@
 #!/usr/bin/env python3
-"""Lint technical text against the distilled ASD-STE100 rules in SKILL.md.
+"""Check English technical prose against a mode, Issue 9 and a project glossary."""
 
-Checks word choice, voice, sentence and paragraph length, and punctuation.
-Word-level checks use the official STE100 dictionary data in
-ste_dictionary.json (extracted from ASD-STE100 Issue 9).
-
-Modes:
-  flavored (default): the skill's core discipline - banned-word list from
-      SKILL.md, marketing adjectives, contractions, em dashes, active voice,
-      sentence/paragraph caps.
-  strict: everything above, plus the full STE100 non-approved word list
-      and an info-level report of words that are not in the approved
-      dictionary (allowed only as technical nouns/verbs, rules 1.5/1.12).
-
-Exit code: 1 if any error-severity finding, else 0.
-"""
 import argparse
+from bisect import bisect_right
 import json
-import os
+from pathlib import Path
 import re
 import sys
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-DICT_PATH = os.path.join(SCRIPT_DIR, "ste_dictionary.json")
-
-# ---------------------------------------------------------------------------
-# Data loading
-# ---------------------------------------------------------------------------
-
-def load_dictionary(path=DICT_PATH):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+from ste_terms import BUILTINS, Dictionary, key, load_profile, lookup
+from ste_text import OBJECT, TOKEN, blocks, inline_view, parentheticals, patterns, sentences
 
 
-def inflections(word):
-    """Plausible surface forms of a base word (lowercase)."""
-    out = {word, word + "s", word + "es", word + "d", word + "ed",
-           word + "ing", word + "ly", word + "er", word + "est"}
-    if word.endswith("e"):
-        out.update({word[:-1] + "ing", word + "r", word + "st"})
-    if word.endswith("y") and len(word) > 1 and word[-2] not in "aeiou":
-        out.update({word[:-1] + "ies", word[:-1] + "ied", word[:-1] + "ily"})
-    if len(word) > 2 and word[-1] not in "aeiouwy" and word[-2] in "aeiou" \
-            and word[-3] not in "aeiou":
-        out.update({word + word[-1] + "ing", word + word[-1] + "ed"})
-    return out
-
-
-class Dict:
-    def __init__(self, data):
-        ok = data["approved"]
-        self.approved_vocab = set()
-        self.approved_pos = {}        # word -> approved parts of speech
-        self.approved_verbs = set()   # base forms + inflections, for imperatives
-        self.participles = set()      # past participles, for passive detection
-        for word, ent in ok.items():
-            w = word.lower()
-            self.approved_vocab.add(w)
-            self.approved_pos.setdefault(w, set()).update(ent["pos"])
-            for f in ent["forms"]:
-                f = f.lower()
-                self.approved_vocab.add(f)
-                self.approved_pos.setdefault(f, set()).update(ent["pos"])
-            if "n" in ent["pos"]:  # plurals of countable nouns are permitted
-                for f in inflections(w):
-                    self.approved_vocab.add(f)
-                    self.approved_pos.setdefault(f, set()).add("n")
-            if "v" in ent["pos"]:
-                self.approved_verbs.add(w)
-                self.approved_verbs.update(f.lower() for f in ent["forms"])
-                for f in ent["forms"]:
-                    f = f.lower()
-                    if f.endswith("ed") or f in IRREG_PARTICIPLES:
-                        self.participles.add(f)
-        self.participles |= IRREG_PARTICIPLES
-        # not-approved word -> (pos list, suggestion text, note)
-        self.banned = {}
-        for word, ent in data["not_approved"].items():
-            alts = list(dict.fromkeys(ent.get("alternatives") or []))
-            sug = "; ".join(alts[:3])
-            note = " ".join(ent.get("notes", []))
-            self.banned[word] = (ent.get("pos", []), sug, note)
-        # surface form -> base headword (for inflected lookups)
-        self.banned_forms = {}
-        for word in self.banned:
-            if " " in word:
-                continue
-            for form in inflections(word):
-                self.banned_forms.setdefault(form, word)
-        # multi-word banned phrases: first word -> [(words, headword)]
-        self.banned_phrases = {}
-        for word in self.banned:
-            if " " in word:
-                parts = word.split()
-                self.banned_phrases.setdefault(parts[0], []).append(
-                    (parts, word))
-
-
-IRREG_PARTICIPLES = {
-    "been", "done", "gone", "made", "known", "given", "taken", "seen",
-    "written", "read", "built", "set", "cut", "shut", "sent", "left",
-    "lost", "found", "held", "told", "sold", "brought", "thought",
-    "bought", "caught", "taught", "chosen", "driven", "fallen",
-    "forgotten", "frozen", "grown", "hidden", "kept", "led", "met",
-    "paid", "said", "shown", "spoken", "stolen", "swept", "swum",
-    "torn", "thrown", "understood", "worn", "won", "got", "gotten",
-    "broken", "eaten", "risen", "blown", "drawn", "flown", "laid",
+STRICT, FAVORED = "ste-strict", "ste-favored"
+RULES = {
+    "D01": "1.1, 1.5–1.6, 1.12", "D02": "1.1, 1.5, 1.12", "D03": "1.2–1.4",
+    "T01": "1.11, 9.4", "T02": "1.7, 1.13", "N01": "2.1–2.2", "W01": "editorial", "W02": "4.2",
+    "W03": "editorial", "V01": "3.3, 3.6", "V02": "3.7", "V03": "3.2, 3.4",
+    "V04": "3.5", "S01": "5.1, 6.3", "S02": "6.6", "S03": "5.2", "S04": "5.4",
+    "S05": "5.3", "S06": "5.5", "S07": "7.2–7.3", "P01": "8.1",
 }
-
-# ---------------------------------------------------------------------------
-# Rule data from SKILL.md
-# ---------------------------------------------------------------------------
-
-# "Use the short common word" list (WORDS rule). Verified against the
-# STE100 dictionary where the word has an entry there.
-SKILL_BANNED = {
-    "begin": "start", "commence": "start", "initiate": "start",
-    "utilize": "use", "leverage": "use",
-    "facilitate": "help",
-    "ensure": "make sure",
-    "prior to": "before",
-    "subsequent to": "after",
-    "regarding": "about", "concerning": "about",
-    "obtain": "get", "acquire": "get",
-    "demonstrate": "show",
-    "additionally": "also", "furthermore": "also", "moreover": "also",
+SIMPLER = {
+    "utilize": "use", "utilizes": "uses", "utilized": "used", "utilizing": "using a direct verb",
+    "prior to": "before", "subsequent to": "after", "in the event that": "if",
+    "in order to": "to", "commence": "start", "commences": "starts",
+    "commenced": "started", "ensure": "make sure", "ensures": "makes sure",
 }
-
-MARKETING_ADJ = [
-    "seamless", "seamlessly", "robust", "powerful", "cutting-edge",
-    "effortless", "effortlessly", "world-class", "next-generation",
-    "revolutionary",
-]
-
-# Common AI-slop phrasing. Aligned with the skill's purpose and the
-# "no stacked auxiliaries" rule.
-SLOP_PHRASES = {
-    "it is important to note": "delete, or state the fact directly",
-    "it's important to note": "delete, or state the fact directly",
-    "please note that": "delete, or write NOTE:",
-    "in order to": "to",
-    "due to the fact that": "because",
-    "delve": "examine",
-    "firstly": "first", "secondly": "second", "thirdly": "third",
-}
-
-CONTRACTION_RE = re.compile(
-    r"\b\w+(n't|''re|''ve|''ll|''d|''m|'re|'ve|'ll|'d|'m)\b|"
-    r"\b(it's|that's|there's|here's|what's|let's|he's|she's|who's|how's)\b",
-    re.IGNORECASE)
-
-EMDASH_RE = re.compile(r"—|–|&#8212;|&#8211;|&mdash;|&ndash;|\s--\s")
-
-PASSIVE_RE = None  # built from dictionary participles
-
-NOMINAL_RE = re.compile(
-    r"\b(perform|conduct|make|carry out|do)\s+(?:a|an|the|some)?\s*"
-    r"(\w*(?:tion|sion|ment|ance|ence|sis))\b", re.IGNORECASE)
-
-STACKED_RE = re.compile(
-    r"\b(may|might|could|can)\s+(?:also\s+)?helps?\s+to\b|"
-    r"\bhelps?\s+to\s+\w+|"
-    r"\bit is important to\b|"
-    r"\ballows?\s+(?:you\s+)?to\b|"
-    r"\benables?\s+(?:you\s+)?to\b", re.IGNORECASE)
-
-CONDITION_WORDS = ("if", "when", "before", "after", "unless", "until")
-
-# ---------------------------------------------------------------------------
-# Markdown / text preprocessing
-# ---------------------------------------------------------------------------
-
-FENCE_RE = re.compile(r"^\s*(```|~~~)")
-ORDERED_RE = re.compile(r"^(\s*)\d+[.)]\s+")
-UNORDERED_RE = re.compile(r"^\s*[-*+]\s+")
-HEADING_RE = re.compile(r"^\s*#{1,6}\s")
-TABLE_RE = re.compile(r"^\s*\|")
+PROMOTIONAL = {"seamlessly", "effortlessly", "revolutionary", "world-class", "cutting-edge"}
+CONTRACTION = re.compile(
+    r"\b(?:[a-z]+n['’]t|[a-z]+['’](?:ll|re|ve|m|d)|(?:it|that|what|who|there|here|let)['’]s)\b", re.I)
+CONDITIONS = re.compile(r"^(?:if|when|unless|before|after|while|until)\b", re.I)
+AUX = {"can", "could", "must", "will", "should", "may", "would"}
+BE = {"is", "are", "was", "were", "be"}
+PARTICIPLE = r"(?:[a-z]{2,}(?:ed|en)|built|done|sent|set|put|held|made|read|kept|told|found|cut|left|lost)"
+PASSIVE = re.compile(r"\b(?:is|was|were|are|be)\s+(?:not\s+)?(" + PARTICIPLE + r")\b", re.I)
+PERFECT = re.compile(r"\b(?:has|have|had)\s+(?:not\s+)?(" + PARTICIPLE + r")\b", re.I)
+PROGRESSIVE = re.compile(r"\b(?:is|are|was|were|be)\s+(?:not\s+)?([a-z]+ing)\b", re.I)
+VERBAL_ING = re.compile(r"(?:^|\b(?:before|after|by|while)\s+)([a-z]+ing)\s+(?:the|a|an|this|these)\b", re.I)
+NOMINAL = re.compile(r"\b(?:perform|conduct|carry out)\s+(?:an?|the)\s+"
+                     r"(?:inspection|examination|adjustment|installation|measurement)\b", re.I)
+CONDITIONAL_TAIL = re.compile(r"\b(?:if|unless|when|before)\b", re.I)
+SIMPLE_STATES = {"closed", "damaged", "permitted", "connected", "disconnected", "locked",
+                 "unlocked", "open", "installed", "required", "attached"}
 
 
-def strip_inline(text):
-    text = re.sub(r"`[^`]*`", " ", text)                 # inline code
-    text = re.sub(r"<!--.*?-->", " ", text)             # html comments
-    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)   # images
-    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)  # links
-    text = re.sub(r"https?://\S+", " ", text)           # bare urls
-    text = re.sub(r"[*_]{1,3}([^*_]+)[*_]{1,3}", r"\1", text)  # emphasis
-    return text
+def norm(match):
+    word = key(match[0]).replace("’", "'").replace("‐", "-").replace("‑", "-")
+    if word.endswith("'s") and not CONTRACTION.fullmatch(word):
+        return word[:-2]
+    return word
 
 
-class Doc:
-    """Source split into checkable units with line numbers."""
-
-    def __init__(self, text):
-        self.lines = text.splitlines()
-        self.units = []        # (line_no, kind, text)
-        self.prose_lines = []  # (line_no, cleaned_text) for word checks
-        in_fence = False
-        para = []              # accumulated paragraph (list of (line, text))
-        start = 0
-        if self.lines and self.lines[0].strip() == "---":  # yaml frontmatter
-            for i, ln in enumerate(self.lines[1:], 1):
-                if ln.strip() in ("---", "..."):
-                    start = i + 1
-                    break
-        for n, raw in enumerate(self.lines[start:], start + 1):
-            if FENCE_RE.match(raw):
-                if in_fence:
-                    in_fence = False
-                    self._flush_para(para)
-                    para = []
-                    continue
-                in_fence = True
-                self._flush_para(para)
-                para = []
-                continue
-            if in_fence:
-                continue
-            line = raw.strip()
-            if not line:
-                self._flush_para(para)
-                para = []
-                continue
-            if HEADING_RE.match(raw):
-                self._flush_para(para)
-                para = []
-                cleaned = strip_inline(line.lstrip("#").strip())
-                self.units.append((n, "heading", cleaned))
-                self.prose_lines.append((n, cleaned))
-                continue
-            m = ORDERED_RE.match(raw)
-            if m:
-                self._flush_para(para)
-                para = []
-                cleaned = strip_inline(raw[m.end():].strip())
-                self.units.append((n, "step", cleaned))
-                self.prose_lines.append((n, cleaned))
-                continue
-            if UNORDERED_RE.match(raw):
-                self._flush_para(para)
-                para = []
-                cleaned = strip_inline(re.sub(r"^\s*[-*+]\s+", "", raw).strip())
-                self.units.append((n, "bullet", cleaned))
-                self.prose_lines.append((n, cleaned))
-                continue
-            if TABLE_RE.match(raw):
-                self._flush_para(para)
-                para = []
-                cleaned = strip_inline(line)
-                self.prose_lines.append((n, cleaned))
-                continue
-            cleaned = strip_inline(line.lstrip(">").strip())
-            para.append((n, cleaned))
-            self.prose_lines.append((n, cleaned))
-        self._flush_para(para)
-
-    def _flush_para(self, para):
-        if para:
-            self.units.append((para[0][0], "para", list(para)))
+def longest(view, words, i, max_words, names):
+    """A phrase can cross a soft wrap, but cannot cross punctuation or a literal."""
+    best = "", i
+    phrase = ""
+    for j in range(i, min(len(words), i + max_words)):
+        if j > i and not view[words[j - 1].end():words[j].start()].isspace():
+            break
+        phrase = (phrase + " " + norm(words[j])).lstrip()
+        if phrase in names:
+            best = phrase, j + 1
+    return best
 
 
-ABBR_RE = re.compile(r"\b(e\.g|i\.e|etc|Fig|fig|No|no|vs|approx)\.")
-DOTTED_RE = re.compile(r"(\d)\.(\d)")  # 1.2 version numbers
+def command_info(view, verbs, nouns):
+    """Return the likely command's offset and whether it starts with an action verb."""
+    start = 0
+    if CONDITIONS.match(view) and "," in view:
+        start = view.index(",") + 1
+    lead = re.match(r"\s*(?:(?:then|always|slowly|carefully)\b[, ]*\s*)?", view[start:], re.I)
+    start += lead.end()
+    first = TOKEN.match(view, start)
+    second = TOKEN.search(view, first.end()) if first else None
+    # An unlisted project noun before a direct object can be an attempted verb
+    # ("Queue the job"). Let the role check inspect this position too.
+    subject_followed_by_verb = second and norm(second) in BE | AUX
+    has_object = second and norm(second) in {"the", "a", "an", "this", "these", "that", "those"}
+    imperative = bool(first and norm(first) not in AUX and not subject_followed_by_verb
+                      and (norm(first) in verbs or (has_object and norm(first) in nouns)))
+    return start, imperative
 
 
-def split_sentences(text):
-    t = ABBR_RE.sub(lambda m: m.group(1) + "\x00", text)
-    t = DOTTED_RE.sub(lambda m: m.group(1) + "\x00" + m.group(2), t)
-    parts = re.split(r"(?<=[.!?])\s+", t)
-    return [p.replace("\x00", ".").strip() for p in parts
-            if p.replace("\x00", ".").strip()]
+def role_cue(view, words, i, end, command):
+    if words[i].start() == command:
+        return "v"
+    previous = norm(words[i - 1]) if i else ""
+    if previous in AUX or (previous == "not" and i >= 2 and norm(words[i - 2]) == "do"):
+        return "v"
+    following = norm(words[end]) if end < len(words) else ""
+    if previous in {"a", "an", "the", "this", "these"} and (
+        not following or following in BE | {"on", "in", "of", "from", "for", "with", "to", "and"}
+        or re.search(r"[.!?,;:]", view[words[end - 1].end():words[end].start()])
+    ):
+        return "n"
+    return ""
 
 
-def count_words(sentence):
-    return len([t for t in re.findall(r"\S+", sentence)
-                if re.search(r"[A-Za-z0-9]", t)])
+class Checker:
+    def __init__(self, dictionary, profile, mode, text_type, ignored):
+        self.dictionary, self.profile = dictionary, profile
+        self.strict = mode == STRICT
+        self.text_type, self.ignored = text_type, ignored
+        self.patterns = patterns(profile)
+        self.local_max = profile.max_words
+        self.verbs = dictionary.verb_heads | {name for name, term in profile.terms.items()
+                                              if term.kind == "verb"}
+        self.verbs |= {s.split()[0] for s in self.verbs if " " in s}
+        self.nouns = {name for name, entries in dictionary.forms.items() if any(e.role == "n" for e in entries)}
+        self.nouns.update(name for name, term in profile.terms.items() if term.kind == "noun")
 
+    def check(self, text, filename):
+        findings = []
+        starts = [0] + [m.end() for m in re.finditer("\n", text)]
 
-# ---------------------------------------------------------------------------
-# Linter
-# ---------------------------------------------------------------------------
+        def report(rule, at, message, *, firm=False, reference=None):
+            if rule in self.ignored:
+                return
+            row = bisect_right(starts, at)
+            findings.append({"file": filename, "line": row, "col": at - starts[row - 1] + 1,
+                             "severity": "error" if firm and self.strict else "warning",
+                             "rule": rule, "reference": reference or RULES[rule], "message": message})
 
-class Linter:
-    def __init__(self, data, strict=False, ignore=frozenset()):
-        self.d = Dict(data)
-        self.strict = strict
-        self.ignore = ignore
-        self.findings = []
-        self.passive_re = re.compile(
-            r"\b(is|are|was|were|be|been|being|get|gets|got|gotten|getting)"
-            r"\s+(?:\w+ly\s+)?(" + "|".join(
-                sorted(self.d.participles, key=len, reverse=True)) + r")\b",
-            re.IGNORECASE)
+        for block in blocks(text):
+            view = inline_view(block.text, *self.patterns)
+            units = list(sentences(view))
+            descriptive = False
+            for offset, sentence, count in units:
+                at = block.start + offset
+                command, imperative = command_info(sentence, self.verbs, self.nouns)
+                procedure = self.procedural(block, imperative)
+                descriptive |= not procedure
+                headings = block.kind == "heading"
+                if not headings:
+                    self.length(count, procedure, at, report)
+                    pending = [(sentence, at)]
+                    while pending:
+                        segment, base = pending.pop()
+                        for left, right in parentheticals(segment):
+                            inner = segment[left + 1:right - 1]
+                            for sub, clause, words in sentences(inner):
+                                where = base + left + 1 + sub
+                                self.length(words, procedure, where, report)
+                                pending.append((clause, where))
+                cue = command if imperative and not headings else -1
+                self.vocabulary(sentence, at, cue, report)
+                if not headings:
+                    self.noun_groups(sentence, at, report)
+                self.grammar(sentence, at, procedure, cue, block.kind, report)
+            if len(units) > 6 and descriptive and block.kind != "heading":
+                report("S02", block.start + units[6][0],
+                       f"Paragraph has {len(units)} sentences. Split it at a topic boundary (maximum 6).", firm=True)
+            if block.kind in {"warning", "caution", "danger", "notice"} and len(units) == 1:
+                if not re.search(r"\b(?:because|cause[sd]?|risk|prevent[s]?|otherwise|injur\w*|damage\w*)\b", view, re.I):
+                    report("S07", block.start + units[0][0],
+                           "Check the protective action and its stated consequence against the source.")
+        return sorted(findings, key=lambda f: (f["line"], f["col"], f["rule"]))
 
-    def add(self, file, line, col, rule, sev, msg):
-        if rule not in self.ignore:
-            self.findings.append(
-                {"file": file, "line": line, "col": col, "rule": rule,
-                 "severity": sev, "message": msg})
-
-    # -- word-level checks -------------------------------------------------
-
-    def check_words(self, file, line_no, text):
-        d = self.d
-        for m in EMDASH_RE.finditer(text):
-            self.add(file, line_no, m.start() + 1, "P01", "error",
-                     "em/en dash: write two sentences (PUNCTUATION rule)")
-        m = CONTRACTION_RE.search(text)
-        if m:
-            self.add(file, line_no, m.start() + 1, "W02", "error",
-                     f"contraction {m.group(0)!r}: write the full form "
-                     "(WORDS rule)")
-        tokens = [(m.group(0), m.start())
-                  for m in re.finditer(r"[A-Za-z]+(?:[-'][A-Za-z]+)*", text)]
-        low = [t[0].lower() for t in tokens]
-        for i, (tok, col) in enumerate(tokens):
-            lw = low[i]
-            bare = lw.split("'")[0]
-            # marketing adjectives
-            if lw in MARKETING_ADJ or bare in MARKETING_ADJ:
-                self.add(file, line_no, col + 1, "W03", "error",
-                         f"marketing adjective {tok!r}: use a measurable "
-                         "fact (WORDS rule)")
-                continue
-            # AI-slop single words
-            if lw in ("delve", "delves", "delved", "delving"):
-                self.add(file, line_no, col + 1, "W04", "error",
-                         f"{tok!r}: use 'examine' (de-AI-slop)")
-                continue
-            # skill banned list (both modes)
-            hit = self._lookup(SKILL_BANNED, low, i)
-            if hit:
-                head, sug = hit
-                self.add(file, line_no, col + 1, "W01", "error",
-                         f"{head!r}: use {sug!r} (WORDS rule)")
-                continue
-            # full STE100 dictionary (strict mode)
-            if self.strict:
-                if lw in d.banned_forms:
-                    head = d.banned_forms[lw]
-                    pos, sug, note = d.banned[head]
-                    if lw in d.approved_vocab:
-                        ok_pos = d.approved_pos.get(lw, set())
-                        if ok_pos & set(pos):
-                            msg = (f"{tok!r}: approved only with its "
-                                   "approved meanings (rule 1.3)")
-                        else:
-                            msg = (f"{tok!r}: approved only as "
-                                   f"({'/'.join(sorted(ok_pos))}); do not "
-                                   f"use as ({'/'.join(pos)})")
-                        if sug:
-                            msg += f": {sug}"
-                        self.add(file, line_no, col + 1, "D03", "info", msg)
-                    else:
-                        msg = (f"{head!r} ({'/'.join(pos)}) is not "
-                               "approved in STE100")
-                        if sug:
-                            msg += f": use {sug}"
-                        elif note:
-                            msg += f": {note[:100]}"
-                        self.add(file, line_no, col + 1, "D01", "error",
-                                 msg)
-                    continue
-                for first, phrases in d.banned_phrases.items():
-                    if lw != first:
-                        continue
-                    for parts, head in phrases:
-                        n = len(parts)
-                        if low[i:i + n - 1] == parts[:-1] and i + n <= len(low)\
-                                and low[i + n - 1] in inflections(parts[-1]):
-                            pos, sug, note = d.banned[head]
-                            msg = (f"{head!r} ({'/'.join(pos)}) is not "
-                                   "approved in STE100")
-                            if sug:
-                                msg += f": use {sug}"
-                            self.add(file, line_no, col + 1, "D01", "error",
-                                     msg)
-            # lockdown: word not in approved vocabulary (strict, info)
-            if self.strict and len(lw) > 2 and lw.isalpha() \
-                    and not tok.isupper() and lw not in d.approved_vocab:
-                self.add(file, line_no, col + 1, "D02", "info",
-                         f"{tok!r} is not in the STE100 dictionary: allowed "
-                         "only as an approved technical noun/verb "
-                         "(rules 1.5, 1.12)")
-        # slop phrases
-        textlow = " " + text.lower() + " "
-        for phrase, sug in SLOP_PHRASES.items():
-            idx = textlow.find(phrase)
-            if idx >= 0:
-                self.add(file, line_no, idx, "W04", "error",
-                         f"{phrase!r}: {sug} (de-AI-slop)")
-
-    def _lookup(self, mapping, low, i):
-        """Match single words (with inflections) and phrases in `mapping`."""
-        lw = low[i]
-        for head, sug in mapping.items():
-            if " " not in head and lw in inflections(head):
-                return head, sug
-        for head, sug in mapping.items():
-            if " " in head:
-                parts = head.split()
-                n = len(parts)
-                if low[i:i + n - 1] == parts[:-1] and i + n <= len(low) \
-                        and low[i + n - 1] in inflections(parts[-1]):
-                    return head, sug
-        return None
-
-    # -- sentence / structure checks ----------------------------------------
-
-    def check_units(self, file, doc):
-        for unit in doc.units:
-            kind = unit[1]
-            if kind == "para":
-                self._check_para(file, unit)
-            elif kind == "step":
-                self._check_step(file, unit)
-            elif kind in ("bullet", "heading"):
-                self._check_sentence_caps(file, unit[0], unit[2],
-                                          instruction=False)
-
-    def _check_para(self, file, unit):
-        line_no, _, para = unit
-        full = " ".join(t for _, t in para)
-        sentences = split_sentences(full)
-        if len(sentences) > 6:
-            self.add(file, line_no, 1, "S02", "warning",
-                     f"paragraph has {len(sentences)} sentences "
-                     "(max 6, STRUCTURE rule)")
-        cursor = 0
-        for s in sentences:
-            start_line = para[0][0]
-            acc = 0
-            for ln, t in para:
-                idx = full.find(s, cursor)
-                if idx >= acc + len(t):
-                    acc += len(t) + 1
-                    continue
-                start_line = ln
-                break
-            cursor = full.find(s, cursor) + len(s)
-            self._check_sentence_caps(file, start_line, s,
-                                      instruction=self._is_imperative(s))
-
-    def _check_step(self, file, unit):
-        line_no, _, text = unit
-        sentences = split_sentences(text)
-        if len(sentences) > 1:
-            self.add(file, line_no, 1, "S03", "warning",
-                     f"list item has {len(sentences)} sentences: "
-                     "one action per item (STRUCTURE rule)")
-        if " and then " in text.lower():
-            self.add(file, line_no, 1, "S03", "warning",
-                     "'and then' joins two actions: split the item "
-                     "(STRUCTURE rule)")
-        first = re.match(r"[A-Za-z'-]+", text)
-        if first:
-            fw = first.group(0).lower()
-            if fw.endswith("ing") and fw not in ("during",):
-                self.add(file, line_no, 1, "V04", "warning",
-                         f"step starts with {first.group(0)!r}: use the "
-                         "imperative form (STRUCTURE rule)")
-            elif fw not in CONDITION_WORDS:
-                # imperative-style step: condition must come first
-                body = text[len(first.group(0)):]
-                m = re.search(r"\b(if|when|before|after|unless|until)\b",
-                              body, re.IGNORECASE)
-                if m:
-                    self.add(file, line_no, 1, "S04", "warning",
-                             "put the condition before the command "
-                             "(STRUCTURE rule)")
-        for s in sentences:
-            self._check_sentence_caps(file, line_no, s, instruction=True)
-
-    def _is_imperative(self, sentence):
-        m = re.match(r"[A-Za-z'-]+", sentence)
-        if not m:
+    def procedural(self, block, imperative):
+        if block.kind == "note":
             return False
-        fw = m.group(0).lower()
-        if fw in ("do", "make", "note", "let"):
-            return True
-        return fw in self.d.approved_verbs
+        if self.text_type != "auto":
+            return self.text_type == "procedure"
+        return block.ordered or imperative
 
-    def _check_sentence_caps(self, file, line_no, sentence, instruction):
-        n = count_words(sentence)
-        cap = 20 if instruction else 25
-        if n > cap:
-            kind = "instruction" if instruction else "descriptive sentence"
-            self.add(file, line_no, 1, "S01", "error",
-                     f"{kind} has {n} words (max {cap}, SENTENCES rule)")
+    @staticmethod
+    def length(count, procedure, at, report):
+        limit, rule = (20, "5.1") if procedure else (25, "6.3")
+        if count > limit:
+            report("S01", at, f"Sentence has {count} words (maximum {limit}). Split it without losing its conditions.",
+                   firm=True, reference=rule)
 
-    # -- voice checks --------------------------------------------------------
+    def vocabulary(self, view, at, command, report):
+        words = list(TOKEN.finditer(view))
+        i = 0
+        while i < len(words):
+            token = words[i]
+            word = norm(token)
+            where = at + token.start()
+            if word == OBJECT or any(ch.isdigit() for ch in word) or CONTRACTION.fullmatch(word):
+                i += 1
+                continue
+            local, local_end = longest(view, words, i, self.local_max, self.profile.terms)
+            surface, end = longest(view, words, i, self.dictionary.max_words, self.dictionary.forms)
+            if local and local_end >= end:
+                term = self.profile.terms[local]
+                if term.alias:
+                    report("T01", where, f"For {term.meaning!r}, use the project term {term.name!r}.", firm=True)
+                elif self.strict:
+                    cue = role_cue(view, words, i, local_end, command)
+                    # The same spelling can also have an approved dictionary role.
+                    if cue and cue != {"noun": "n", "verb": "v"}[term.kind] and not any(
+                        e.approved and e.role == cue for e in self.dictionary.forms.get(local, ())
+                    ):
+                        report("T02", where, f"The project lists {term.name!r} as a {term.kind}. Verify its role here.")
+                i = local_end
+                continue
+            style, style_end = longest(view, words, i, 4, SIMPLER)
+            if self.strict:
+                self.strict_word(surface or word, where, role_cue(view, words, i, end if surface else i + 1, command),
+                                 report, SIMPLER.get(style))
+            elif style:
+                report("W01", where, f"Consider {SIMPLER[style]!r} for {style!r} if it preserves the meaning.")
+                i = style_end
+                continue
+            elif word in PROMOTIONAL:
+                report("W03", where, f"Replace {token[0]!r} with the specific behavior if the claim is unsupported.")
+            i = end if surface else i + 1
 
-    def check_voice(self, file, line_no, text):
-        m = self.passive_re.search(text)
-        if m:
-            tail = text[m.end():m.end() + 12]
-            by = bool(re.match(r"\s+by\b", tail, re.IGNORECASE))
-            msg = (f"possible passive voice {m.group(0)!r}: use active "
-                   "voice (VERBS rule)")
-            if not by:
-                msg += " (confirm: no 'by' agent found)"
-            self.add(file, line_no, m.start() + 1, "V01", "warning", msg)
-        m = NOMINAL_RE.search(text)
-        if m:
-            self.add(file, line_no, m.start() + 1, "V02", "warning",
-                     f"{m.group(0)!r}: use a verb for the action "
-                     "(VERBS rule)")
-        m = STACKED_RE.search(text)
-        if m:
-            self.add(file, line_no, m.start() + 1, "V03", "warning",
-                     f"{m.group(0)!r}: no stacked auxiliaries; write the "
-                     "direct action (VERBS rule)")
+    def strict_word(self, word, at, cue, report, suggestion):
+        entries = self.dictionary.forms.get(word, ())
+        allowed = {e.role for e in entries if e.approved}
+        if entries and not allowed:
+            hint = f" Consider {suggestion!r} if it fits." if suggestion else ""
+            report("D01", at, f"{word!r} has no approved dictionary use here."
+                   f" Verify any technical term in this context.{hint}", firm=True)
+        elif not entries and not self.dictionary.plural_entries(word):
+            report("D02", at, f"No indexed form or project term for {word!r}. Check its form or document its technical use.",
+                   firm=True)
+        elif entries and cue and cue not in allowed:
+            report("D03", at, f"Check {word!r} used as {'a verb' if cue == 'v' else 'a noun'}. "
+                   f"Listed role(s): {', '.join(sorted(allowed)) or 'phrase'}. "
+                   "Verify a technical use in its project context.")
 
-    # -- driver --------------------------------------------------------------
-
-    def lint_text(self, file, text):
-        doc = Doc(text)
-        self.check_units(file, doc)
-        seen_d02 = set()
-        for line_no, cleaned in doc.prose_lines:
-            self.check_words(file, line_no, cleaned)
-            self.check_voice(file, line_no, cleaned)
-        # dedupe info-level lockdown findings per word
-        out = []
-        for f in self.findings:
-            if f["rule"] == "D02":
-                key = (f["file"], f["message"].split("'")[1])
-                if key in seen_d02:
+    def noun_groups(self, view, at, report):
+        # Limit the heuristic to a noun phrase after a determiner. Punctuation,
+        # unknown words and literal placeholders all end the candidate group.
+        words = list(TOKEN.finditer(view))
+        for i, determiner in enumerate(words):
+            if norm(determiner) not in {"the", "a", "an", "this", "these"}:
+                continue
+            j = i + 1
+            last_noun = j
+            while j < len(words) and view[words[j - 1].end():words[j].start()].isspace():
+                surface, end = longest(view, words, j, self.local_max, self.profile.terms)
+                if surface and self.profile.terms[surface].kind == "noun":
+                    j = last_noun = end
                     continue
-                seen_d02.add(key)
-            out.append(f)
-        self.findings = out
+                word = norm(words[j])
+                roles = {e.role for e in self.dictionary.forms.get(word, ()) if e.approved}
+                if "n" in roles or self.dictionary.plural_entries(word):
+                    last_noun = j + 1
+                elif "adj" not in roles:
+                    break
+                j += 1
+            if last_noun - i - 1 > 3:
+                report("N01", at + words[i + 1].start(),
+                       "Check this long noun group. For an official name, introduce and clarify its short form or grouping.")
 
-
-# ---------------------------------------------------------------------------
-# CLI
-# ---------------------------------------------------------------------------
-
-SEV_ORDER = {"error": 0, "warning": 1, "info": 2}
-COLORS = {"error": "\033[31m", "warning": "\033[33m", "info": "\033[36m"}
-
-
-def lookup_word(d, word):
-    """Print the STE100 dictionary status of one word as JSON.
-
-    Exit code 1 when the word is not approved (D01 semantics), else 0.
-    """
-    w = word.lower()
-    out = {"word": word}
-    if w in d.approved_vocab:
-        out["status"] = "approved"
-        out["pos"] = sorted(d.approved_pos.get(w, ()))
-        if w in d.banned_forms:  # approved as one pos, banned as another
-            head = d.banned_forms[w]
-            pos, sug, note = d.banned[head]
-            out["mixed"] = {"not_approved_as": pos, "use_instead": sug,
-                            "note": note}
-    elif w in d.banned_forms:
-        head = d.banned_forms[w]
-        pos, sug, note = d.banned[head]
-        out.update(status="not_approved", headword=head, pos=pos,
-                   use_instead=sug, note=note)
-    else:
-        out["status"] = "unknown"
-        out["note"] = ("not in the STE100 dictionary: allowed only as an "
-                       "approved technical noun/verb (rules 1.5, 1.12)")
-    json.dump(out, sys.stdout, indent=1)
-    print()
-    return 1 if out["status"] == "not_approved" else 0
+    def grammar(self, view, at, procedure, command, kind, report):
+        for m in re.finditer(";", view):
+            report("P01", at + m.start(), "Split the clauses or use a suitable connecting word.", firm=True)
+        for m in CONTRACTION.finditer(view):
+            report("W02", at + m.start(), f"Write the full form of {m[0]!r}.", firm=True)
+        for m in PROGRESSIVE.finditer(view):
+            if m[1].lower() != "missing":
+                report("V04", at + m.start(), "Check this -ing construction. Use a simple tense for an action.")
+        for m in VERBAL_ING.finditer(view):
+            report("V04", at + m.start(1), "This -ing form appears to take an object. Express the action with a verb.")
+        for m in PERFECT.finditer(view):
+            report("V03", at + m.start(), "Check the verb tense. Preserve the time relationship when you rewrite it.")
+        for m in PASSIVE.finditer(view):
+            by_agent = re.match(r"\s+by\b", view[m.end():], re.I)
+            if by_agent or (procedure and m[1].lower() not in SIMPLE_STATES):
+                report("V01", at + m.start(), "Check for a passive action. Keep a valid state adjective. "
+                       "In a description the agent can be unknown.")
+        for m in NOMINAL.finditer(view):
+            report("V02", at + m.start(), "Use a verb to state the action if the technical meaning stays the same.")
+        if kind == "note" and command >= 0:
+            report("S06", at + command, "This note appears to give an instruction. Put the action in the procedure.")
+        if not procedure or kind == "heading":
+            return
+        if re.match(r"you\s+(?:should|must|need to|are to)\b", view, re.I):
+            report("S05", at, "Check the intended obligation. Give a procedural command in the imperative when applicable.")
+        if command < 0:
+            return
+        tail = CONDITIONAL_TAIL.search(view, command + 1)
+        if tail:
+            report("S04", at + tail.start(), "If this is a prerequisite, put it before the command and add a comma.")
+        for m in re.finditer(r"\band\s+(?:then\s+)?([a-z][a-z-]+)\b", view[command:], re.I):
+            if m[1].lower() in self.verbs:
+                report("S03", at + command + m.start(), "Separate sequential actions. Keep actions together if they coincide.")
 
 
 def main():
-    ap = argparse.ArgumentParser(
-        description="Lint text against distilled ASD-STE100 rules.")
-    ap.add_argument("files", nargs="*", help=".md/.txt files (or stdin)")
-    ap.add_argument("--strict", action="store_true",
-                    help="full STE100 dictionary checks + lockdown info")
-    ap.add_argument("--ignore", default="", help="comma-separated rule ids")
-    ap.add_argument("--format", choices=["text", "json"], default="text")
-    ap.add_argument("--word", metavar="WORD",
-                    help="print WORD's STE100 dictionary status as JSON, "
-                         "then exit")
-    args = ap.parse_args()
-
-    data = load_dictionary()
-    if args.word:
-        sys.exit(lookup_word(Dict(data), args.word))
-
-    ignore = {r.strip() for r in args.ignore.split(",") if r.strip()}
-    linter = Linter(data, strict=args.strict, ignore=ignore)
-
-    inputs = args.files or ["-"]
-    for path in inputs:
-        if path == "-":
-            linter.lint_text("<stdin>", sys.stdin.read())
-        else:
-            with open(path, encoding="utf-8") as f:
-                linter.lint_text(path, f.read())
-
-    findings = sorted(linter.findings,
-                      key=lambda f: (f["file"], f["line"], f["col"],
-                                     SEV_ORDER[f["severity"]]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("files", nargs="*", help="UTF-8 text or Markdown files. Use - for stdin (default).")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--mode", choices=[STRICT, FAVORED], default=FAVORED)
+    modes.add_argument("--strict", action="store_true", help="alias for --mode ste-strict")
+    parser.add_argument("--type", choices=["auto", "procedure", "description"], default="auto",
+                        help="sentence type used for word limits and instruction checks")
+    parser.add_argument("--profile", default="general",
+                        help=f"one of {', '.join(BUILTINS)}, or a project profile JSON path")
+    parser.add_argument("--terms", action="append", default=[], metavar="FILE",
+                        help="add project terminology using the same profile schema (repeatable)")
+    parser.add_argument("--word", help="look up a word or phrase, its approval status, parts of speech and forms")
+    parser.add_argument("--format", choices=["text", "json"], default="text")
+    parser.add_argument("--ignore", default="", help="comma-separated diagnostic IDs to omit")
+    parser.add_argument("--fail-on", choices=["warning", "error"], default="error")
+    args = parser.parse_args()
+    ignored = set(filter(None, (r.strip() for r in args.ignore.split(","))))
+    if unknown := ignored - RULES.keys():
+        parser.error(f"unknown diagnostic: {', '.join(sorted(unknown))}")
+    if args.files.count("-") > 1 or (args.word is not None and args.files):
+        parser.error("use stdin once and use --word separately from document inputs")
+    try:
+        profile = load_profile(args.profile, args.terms)
+        dictionary = Dictionary()
+        if args.word is not None:
+            result = lookup(dictionary, profile, args.word)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return int(result["status"] in {"not_approved", "project_alias"})
+        checker = Checker(dictionary, profile, STRICT if args.strict else args.mode, args.type, ignored)
+        findings = []
+        for filename in args.files or ["-"]:
+            if filename == "-":
+                findings.extend(checker.check(sys.stdin.read(), "<stdin>"))
+            else:
+                findings.extend(checker.check(Path(filename).read_text(encoding="utf-8"), filename))
+    except (OSError, ValueError) as exc:
+        parser.exit(2, f"ste_lint: {exc}\n")
     if args.format == "json":
-        json.dump(findings, sys.stdout, indent=1)
-        print()
+        print(json.dumps(findings, indent=2, ensure_ascii=False))
+    elif findings:
+        for f in findings:
+            print("{file}:{line}:{col}: {severity} {rule} [{reference}] {message}".format(**f))
     else:
-        use_color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
-        for f in findings:
-            sev = f["severity"]
-            label = sev.upper()
-            if use_color:
-                label = f"{COLORS[sev]}{label}\033[0m"
-            print(f"{f['file']}:{f['line']}:{f['col']}: "
-                  f"{label} {f['rule']}: {f['message']}")
-        counts = {}
-        for f in findings:
-            counts[f["severity"]] = counts.get(f["severity"], 0) + 1
-        if findings:
-            print(", ".join(f"{counts.get(s, 0)} {s}s"
-                            for s in ("error", "warning", "info")
-                            if counts.get(s)))
-        else:
-            print("no findings")
-    sys.exit(1 if any(f["severity"] == "error" for f in findings) else 0)
+        print("No findings in the configured checks.")
+    return int(any(f["severity"] == "error" or args.fail_on == "warning" for f in findings))
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

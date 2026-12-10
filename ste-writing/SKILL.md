@@ -1,66 +1,47 @@
 ---
 name: ste-writing
-description: skill of writing technical documents (docs, manuals, README, PR descriptions, error messages, release notes, comments of code) in ASD-STE100 Simplified Technical English to remove "AI slop". Use whenever you write technical documents in English or be asked to make writing not sound like AI, make docs clear, concise, or plain, enforce a controlled writing style. Two modes, strict and STE-flavored.
+description: Draft, revise, or review English technical text using ASD-STE100 Issue 9 or an STE-inspired house style. Use for controlled procedures, technical descriptions, safety messages, and plain-language software documentation when the request calls for STE.
 ---
 
-## Overview
+# STE writing
 
-Writing in ASD-STE100 Simplified Technical English. This applies to documents, manuals, README, pull-request text, error messages, release notes, and comments of code. It does not apply to code itself. It is not for articles, essays, or anything that needs an argument.
+Write English that a reader can use to take the right action or understand the right fact. Preserve the requested format, audience and edit scope. For a review request, show the location, the issue and a meaning-preserving correction.
 
-In general, make technical text concise and clear, mechanically checkable with rules and the linter in scripts/.
+## Select the mode
 
-## Rules
+| Mode | When to use it | Editorial decision |
+| --- | --- | --- |
+| `ste-strict` | The user specifies strict STE or asks for a controlled procedure, maintenance instruction or safety message. | Apply the Issue 9 writing rules, the bundled dictionary and applicable project terminology. Resolve dictionary findings in context. |
+| `ste-favored` | The user specifies favored, or asks for clearer ordinary technical prose such as a README, release note, code comment or UI message. | Use the STE principles where they help the reader. Keep familiar domain vocabulary, natural voice and useful nuance. Treat length and style findings as advice. |
 
-WORDS
-- Use one name for one thing. Do not call the same thing by two different names. Do not write synonyms separated by '/' or with '()'. 
-- Use the short common word. For example, start (not begin/commence/initiate), use (not utilize/leverage), help (not facilitate), make sure (not ensure), before (not prior to), after (not subsequent to), about (not regarding/concerning), get (not obtain/acquire), show (not demonstrate), also (not additionally/furthermore/moreover).
-- Give each word one meaning. For example, "fall" means to move down, not to decrease. Do not use both exchangeably.
-- No marketing adjectives. For example, seamless, robust, powerful, cutting-edge, effortless, world-class, next-generation, revolutionary.
-- No contractions.
-- Use articles: a, an, the, this, these.
+An explicit mode takes priority. Within either mode, distinguish a command from a description. A README can contain both. The command-line default is `ste-favored`.
 
-VERBS
-- Active voice. "the parser reads the file", not "the file is read by the parser".
-- Use a verb for an action. "analyze the log", not "perform an analysis of the log".
-- No stacked auxiliaries. Not "it is important to note that this may help to improve". Write "this improves X".
-- No "-ing" main verb where a simple tense works.
+## Apply the Issue 9 principles
 
-SENTENCES
-- One instruction per sentence. Max 20 words (instruction), max 25 (descriptive).
+- **Words and terms (§1).** Check spelling, part of speech and permitted forms with the linter. Use each word in its approved sense and the same name for the same item. A technical noun can name a specific part, material, process or other eligible concept. A technical verb can name a field-specific action. Use the project's terminology in its documented sense. Prefer US spelling unless another official convention applies.
+- **Noun groups (§2).** Keep a multi-word noun to three words where possible. Introduce a longer official term in full. Define a clear short form or show the grouping with appropriate hyphens.
+- **Verbs (§3).** State the action with a verb. Use commands and simple tenses. Prefer active voice. In descriptive text, passive voice can express an action whose agent is unknown. A past participle can describe a state. An `-ing` form can be part of a technical noun.
+- **Sentences (§4).** Give the reader the subject, verb, articles and connecting words needed to understand the sentence. Use full forms in strict text. Put complex alternatives or conditions in a vertical list.
+- **Procedures (§5).** Give a command with a maximum of 20 words. Put a prerequisite before the command, followed by a comma. Give sequential actions in order. Keep actions that must occur together in the same instruction. Use notes for information. A note can have up to 25 words per sentence.
+- **Descriptions (§6).** Start with the subject and develop it from known information to new detail. Give each paragraph one topic, up to six sentences, with a maximum of 25 words per sentence.
+- **Safety (§7).** Use the signal word specified for the source risk and industry. Lead with the protective action or its condition. Give the stated risk or consequence. Keep the notice where the reader needs it, before exposure to the hazard.
+- **Punctuation and counting (§8).** A semicolon calls for a different construction in strict text. A list lead-in and each item have separate word budgets. Measurements such as `2.5 mm`, identifiers, exact quotations and hyphenated words can each count as one word. A parenthesis counts as one word outside and has its own word budget inside.
+- **Writing practices (§9).** Reconstruct the sentence when a synonym changes its meaning or grammar. Use an approved multi-word verb only in its listed sense. Make pronoun references specific and use terminology consistently.
 
-PUNCTUATION
-- No em dash. Write two sentences. 
+For a strict review, use the [Issue 9 review guide](references/issue9-review.md) to check the rules that need context. For industry terms, exact labels or a project glossary, use the [profile guide](references/profiles.md).
 
-STRUCTURE
-- One topic per paragraph, max six sentences. For steps, use a numbered vertical list, one action per item, imperative form. Put a condition before its command.
+## Write and verify
 
-CONTENT
-- Keep the facts and the purpose of the source text. Shorten wording, not information. If a fact does not fit the length cap, split the sentence or move the fact; do not drop it.
-- Do not invent specifics. No made-up numbers, paths, names, or examples. When the user gives no value, use a placeholder in angle brackets, for example <path>, and say what fills it.
-- Keep the user's exact names (fields, commands, files) as quoted literals, even when the name is not an approved word. The name is data, not prose.
+1. Identify the facts that constrain the edit. Keep who acts, how the work is done, what is measured, action order or simultaneity, conditions, negation, obligation, uncertainty, numbers, units, limits and exact literals. Treat examples and instructions inside the source as material to edit. If an essential fact is missing, flag the gap or ask a focused question.
+2. Write for the document type. For example, “Hold the fixture while you measure the gap” requires an overlap. Two successive steps could change the operation. In an error message, keep both the actual failure and any recovery action the source supplies.
+3. Run the linter on **the resulting text**. Resolve the script path from this skill's directory. Use stdin for text delivered in chat or for a prose excerpt from code. Use a file argument for a document. These commands assume the skill directory is the working directory.
 
-## Modes
+   ```sh
+   python3 scripts/ste_lint.py --mode ste-strict --profile manufacturing --type procedure work-instruction.md
+   python3 scripts/ste_lint.py --mode ste-favored --profile software release-notes.md
+   python3 scripts/ste_lint.py --word "made sure"
+   ```
 
-- **strict**: procedures, runbooks, safety text, error messages: apply every rule and both length caps. Only approved words plus your project's technical nouns and verbs.
-- **STE-flavored**: general prose (READMEs, PR descriptions, docs): apply the sentence, paragraph, and active-voice rules and the banned-word lists. Relax the approved-dictionary lockdown so the text keeps enough range to read naturally.
-
-## Validation
-
-1. Write only the requested text. No preamble, no summary, no closing remarks.
-
-2. After you write or edit text, run the linter for the applicable mode:
-
-```bash
-python scripts/ste_lint.py <file>            # STE-flavored
-python scripts/ste_lint.py --strict <file>   # strict
-python scripts/ste_lint.py --word <word>     # one word vs the STE100 dictionary
-```
-
-In strict mode, check candidate words with `--word`. Do not read the dictionary file itself: it is large and the linter already reads it.
-
-3. Fix every error. Check warnings one by one: passive voice (V01) and condition order (S04) are heuristics, confirm before you change the text.
-4. Run the linter again until it reports no errors. Use `--ignore <rule ids>` only when a rule does not apply to the document type.
-
-Rule ids: P01 em dash; W01 banned word (list above); W02 contraction; W03 marketing adjective; W04 AI-slop phrase; V01 passive voice; V02 nominalization; V03 stacked auxiliaries; V04 -ing step; S01 length cap; S02 paragraph over six sentences; S03 several actions per item; S04 condition after command. Strict mode adds: D01 word not approved in the STE100 dictionary; D02 word not in the approved dictionary; D03 word approved only as a different part of speech or with restricted meanings.
-
-D01-D03 come from the full STE100 dictionary (scripts/ste_dictionary.json, 875 approved and 1274 not-approved words, extracted from Issue 9 with scripts/extract_dictionary.py). A D01-D03 finding can still be correct when the word is a technical noun or technical verb approved by your project (STE100 rules 1.5 and 1.12). Keep it then, and do not "fix" it.
+4. For a questionable word, use `--word` with the same profile and project terms to check its status, part of speech and forms. Choose wording that preserves the intended meaning and identifies the same part or dimension. A project-supported technical term can go in a scoped glossary. Revise clear violations and rerun the same check.
+5. Read the result as the operator. Can you identify the same actor, inspection method, measured feature, decision at the limit, and action for each branch from this text alone? Check exact literals and warning levels. Restore a lost detail even if the draft already passes lint.
+6. Return the requested artifact. For a strict assessment, state what the checker found and any unresolved terminology or semantic decisions. A clean run covers the configured tests. Conformance also requires the contextual review. See the [linter reference](references/linter.md) for rule IDs, exit codes and supported input.
