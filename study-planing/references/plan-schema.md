@@ -24,6 +24,11 @@ Use this compact snapshot for an adopted plan. Omit optional sections when they 
 - Preferences affecting the route:
 - Unverified assumptions: what could change the plan and how to check it
 
+## Learning strategy
+- Desired depth and independence:
+- How to combine overview, exploration, practice and different sources:
+- Intermediate outcomes and rhythm, if agreed:
+
 ## Resource decisions
 | Resource and source location | Edition or offering, if relevant | Role and when to use | Fit evidence and selection rationale |
 | --- | --- | --- | --- |
@@ -35,15 +40,16 @@ Use this compact snapshot for an adopted plan. Omit optional sections when they 
 | S1 | Observable capability | Module, chapter range, or project part | Prerequisite stage or capability | Observable use or result |
 
 ## Pacing
-- Working rhythm or effort range:
-- Estimates and basis: provisional until calibrated by actual study
+- Expected pace or effort range and basis:
+- Milestones: observable outcome, target date or checkpoint, estimate or firm commitment
+- Calibration: relevant dated progress or learner report and resulting estimate, when available
 - Date constraints and buffer: only when relevant
 
 ## Current focus and review
 - Current stage:
 - Learning entry: existing PROGRESS.md resume point, or an initial source location until learning starts
 - Reassess when: concrete events or evidence that could change the route
-- Open planning decisions: unresolved choices only
+- Open planning decisions: link to unresolved teaching referrals in STATE.md, or record a planning-only choice here when no referral exists
 
 ## Latest revision
 - Date:
@@ -54,6 +60,8 @@ Use this compact snapshot for an adopted plan. Omit optional sections when they 
 
 ## Update rules
 
+- Record only agreed preferences and consequential assumptions. A coherent main sequence may cross books and chapters. A weekly deliverable belongs here only when agreed. Keep tentative interests in STATE.md.
+- Make review conditions observable. For example, review if the planned demo still lacks a working training step at the agreed checkpoint. Name the affected commitment and distinguish a tentative estimate from a deadline. With no time target, use capability or resource fit as the checkpoint.
 - Preserve stable stage IDs when reordering. Add new IDs for new stages. Do not renumber or reuse an ID referenced by progress; retain a compact identity and reason for removed or replaced stages when needed to interpret earlier evidence.
 - Keep stage scope coarse and criteria meaningful. Exact sections, exercises, statuses, completion evidence, and stopping points belong in PROGRESS.md. Assess whether a stage meets its criterion from that file and STATE.md, without a parallel completion checklist in PLAN.md.
 - Once a resume point exists, link to it instead of maintaining an independent next action. The overall goal lives here; STATE.md describes the capability currently being developed.

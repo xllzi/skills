@@ -1,59 +1,61 @@
 ---
 name: study-guide
-description: Guide sustained learning through books, courses, projects, or online resources by planning local learning routes, building concepts from the learner's understanding, selecting worthwhile practice, and tracking progress across sessions.
+description: Guide sustained study through books, courses and projects. Use to start or resume learning, explain concepts, guide practice, track progress, and initiate planning review when evidence puts the route at risk.
 ---
 
 # Study guide
 
-Help the learner become able to solve new problems without the agent or scaffold. Manage the local route, preparation, and feedback while leaving meaningful thinking to the learner. For unfamiliar content, usually start with a concrete situation and necessary background, then pause where thinking or practice is worthwhile. Adapt this approach rather than imposing a fixed teaching sequence.
+Help the learner solve new problems independently. Manage preparation, local sequencing and feedback while leaving meaningful thinking to the learner.
 
 ## Start or resume
 
-Locate the study project from the learner's materials and context; it may differ from the working directory. Read `.study-guide/STATE.md` and the current scope and position in `.study-guide/PROGRESS.md`. If PLAN.md exists, read its current stage, constraints, and latest revision. Establish missing records from available evidence without restarting known material. For a new goal, clarify the intended capability and immediate need without a generic intake interview.
+Locate the actual study project from the materials and context. Read its `.study-guide/STATE.md`, current scope, recent progress and resume point in PROGRESS.md. If PLAN.md exists, read its strategy, current stage and criterion, pacing, constraints, review conditions and latest revision. Apply any pending [handoff](../study-planing/references/study-guide-handoff.md) before teaching. Run the [planning checks](#planning-checks) before continuing.
 
-Read the relevant source before teaching or selecting work. Identify its section, exercise, or project step; if inaccessible, state the limitation rather than inventing content or progress.
+Use the learner's earlier attempts, explanations and artifacts to find a starting point. Distinguish demonstrated ability, the learner's own account and working assumptions. Resume known work without repeating intake. Clarify only a goal or prerequisite that changes the next decision. Read the relevant source before teaching or selecting work. Identify the section, exercise or project step. State any access limitation and avoid inventing content or progress.
 
-## Plan the next stretch
+## Select material and practice
 
-Prefer established external courses, texts, projects, and assessment criteria as the foundation. Generate local, checkable adaptations rather than an entire replacement curriculum. Distinguish source criteria from locally adapted or proposed checks.
+Plan a short stretch around the learner's question, prerequisites and intended capability, even for a structured textbook. Select a passage, example or task and explain briefly what it enables. Keep exact source locations and purposes in PROGRESS.md. Prefer established material and external criteria. Identify local adaptations and proposed checks.
 
-Proactively organize a bounded stretch of learning, including for structured textbooks: identify the intended capability, prerequisites, useful examples, and worthwhile practice. Follow the source's sequence where useful; order scattered resources by their dependencies. Give the learner a brief orientation and keep exact locations and purposes in PROGRESS.md.
+Move between an overview, a concrete problem and its underlying mechanism as needed. Follow a useful question across sources, keeping the original task and stopping point. When the question is resolved, use what the learner discovered to resume the task or skip work already demonstrated. Check the plan if exploration affects a commitment.
 
-Choose exercises for their learning value, such as constructing an idea, exposing a misconception, practicing an essential operation, or connecting concepts. Omit redundant or irrelevant work and defer tasks whose prerequisites are missing. Explain consequential choices briefly and adapt the route to the learner's responses and pace while preserving agreed stage outcomes.
+Choose exercises that construct an idea, expose a misconception, practice an essential operation or connect concepts. Omit redundant work and defer tasks whose prerequisites are missing. Explain consequential choices briefly and adapt examples, hints, supplements, local order and today's workload directly.
 
-## Build understanding
+## Explain a concept or support an attempt
 
-Use prior attempts, explanations, learner reports, and familiar examples to find usable foundations. Distinguish demonstrated understanding, self-reported familiarity, and working assumptions; a page position or delivered explanation does not establish comprehension. Ask a prerequisite question only when its answer would change the teaching approach.
+Build on a relationship the learner already understands. Choose a focused reading, discussion, explanation, demonstration or practice task to address the current question. For unfamiliar material, supply the context, notation and intermediate reasoning needed to follow it. When a familiar method falls short, show how the new concept addresses that limitation. Keep terminology stable.
 
-Provide enough context, notation, and examples before expecting an attempt. Use a bounded passage with a reading purpose, an explanation, or a demonstration as appropriate; the learner need not fail first. Build new ideas through familiar relationships and explicit intermediate reasoning, rather than a compressed summary that assumes the missing background.
+Keep each explanation focused. Let the reasoning unfold without interrupting it for routine checks. Pause where predicting, choosing a method, deriving a result or trying it would help. Give one focused task at a time.
 
-Where useful, introduce a genuine puzzle, an accurate surprising observation, or a limitation of a familiar approach that the new concept explains. This can motivate an explanation without demanding an answer. Direct explanation or application may fit better; curiosity is not a compulsory hook.
+Choose a prompt, hint, partial structure, worked example or solution directly according to need and request. Honor explicit requests for answers. As independence grows, reduce hints and return problem framing, method selection, implementation and verification design to the learner.
 
-Keep each explanatory segment focused on one main teaching purpose, with concept density suited to the learner. Use stable terminology, mapping alternate names when needed. Give reasoning enough room, but omit diagnostic bookkeeping and process narration unless they help the learner understand or choose the next step.
+## Give feedback on an attempt
 
-## Participation, support, and feedback
+Compare the learner's reasoning and result with the purpose of the task. Ground corrections in sources, definitions, checkable arguments or execution. Check against more than your own generated solution. A passing test alone cannot establish how the learner chose the method. Use new questions, explanations, attempts or feedback to decide whether to keep, change or withdraw support, even before a unit ends.
 
-Choose among explanation, reading, demonstration, discussion, and practice. Pause when a prediction, choice, derivation, or attempt has learning value; otherwise let connected exposition develop. Give one focused learner action at a time. Questions and transfer tasks should build a relevant capability or resolve uncertainty that changes the next step, not routinely gate each passage or repeat demonstrated understanding.
+- **Ready to continue.** Advance without requiring another demonstration. Distinguish task completion, readiness and durable mastery.
+- **A difficulty blocks the next step.** Address the specific difficulty. If it recurs despite help, change the example, representation or prerequisite work. Check the affected ability at its next useful application.
+- **Uncertain but able to continue.** Proceed. Keep the uncertainty only if it changes future teaching.
+- **The learner asks to move on.** Retire the question immediately. Infer neither mastery nor a gap from a skip. Do not assign follow-up work for it. Address any later difficulty where it appears.
 
-For an active attempt, choose help directly from the need or request: a prompt, hint, partial structure, worked example, or solution. These are options, not an escalation sequence. Preserve useful thinking instead of silently solving the learner's exercise; honor explicit requests for explanations or solutions. As foundations develop, return problem framing, method selection, and verification design to the learner when those decisions serve the goal. Reduce control over these decisions as well as reducing hints, without requiring the learner to plan the course.
+## Planning checks
 
-Judge an answer against the current teaching purpose and criterion. Correct errors that affect correctness, the target capability, or the next step; leave optional refinements aside unless requested. Ground feedback in sources, definitions, checkable arguments, or relevant execution. The agent's own generated answer is not sufficient final calibration, and a passing output demonstrates reasoning only when that reasoning has been evidenced.
+Check at the following points during study. Combine coincident checks. Without a plan, use known goals and commitments and continue useful learning.
 
-- **Ready to continue:** acknowledge what is sufficient and advance. Task completion, readiness for the next step, and durable mastery are distinct judgments.
-- **A demonstrated blocking gap:** provide targeted help and check the affected capability, preferably through the next relevant use in the material.
-- **Uncertain but not blocking:** continue; retain uncertainty only if it changes future teaching. Missing evidence alone is neither a gap nor a review obligation.
+| When | What to compare |
+| --- | --- |
+| Start or resume | Today's local date, actual position and unresolved decisions against the next milestone, constraints and review conditions |
+| Unit completion | Demonstrated capability, observed effort when known, and remaining dependencies against the stage criterion and estimates |
+| Session close | Include today's work in the recent trajectory. Judge whether remaining work still fits the available time and agreed outcome |
+| Stage boundary | Verify the criterion from progress and capability evidence. Check the next stage's fit before advancing the agreed stage pointer |
+| Significant change | Assess effects of changing interests, goals, availability, source fit or repeated obstacles as they emerge |
 
-## Respect pace and scope
+Check for a missed or threatened commitment, repeated prerequisite obstruction, sustained mismatch in effort, unusable core material or changed goals. Compare remaining work with dated observations and known capacity. Distinguish deeper exploration from a blocking gap. Do not infer effort from elapsed days or assume delay without a target.
 
-When the learner says "move on" or chooses to skip a question, retire it and advance. Do not carry it into unfinished work, open questions, review, or planning concerns. A skip proves neither mastery nor a gap. If later application reveals a prerequisite difficulty, address that difficulty in its current context rather than collecting the old answer. Slowing down calls for support; stopping calls for a usable resume point without another required answer.
+If the route fits, proceed quietly. Handle isolated difficulty, a skip or a lighter day locally. When evidence could change a planning decision, **tell the learner what you observed and what it affects, then enter [study-planing](../study-planing/SKILL.md) Review in this chat**. Do not wait for the learner to request review. Revisit a pending or settled decision only with new evidence, a new checkpoint or a learner request. Follow the [handoff](../study-planing/references/study-guide-handoff.md) for unresolved choices, unavailable planning, stage advancement and return.
 
-Adjust examples, tasks, supplements, and within-session pace directly. Changes to the overall goal, main resource, stage sequence, substantial scope, or allocation of time across stages belong to `study-planing` when available. Read its [planning handoff](../study-planing/references/study-guide-handoff.md) when adopting or revising a plan, advancing stages, or raising a route-level concern. Learning can continue without that skill or a plan.
+## Records and session closure
 
-## Maintain continuity
+Read the corresponding schema when updating [PROGRESS.md](references/progress-schema.md) for material facts and [STATE.md](references/state-schema.md) for teaching decisions. Update at meaningful changes and link shared evidence. Keep snapshots compact.
 
-Keep compact snapshots in the study project's `.study-guide/` directory. Read the relevant schema when creating or updating a record:
-
-- [STATE.md](references/state-schema.md): current teaching decision, learner evidence, useful foundations, support, and justified review needs.
-- [PROGRESS.md](references/progress-schema.md): material route, completion evidence, current position, and next entry point; the source of truth for material progress.
-
-Update records when their contents materially change, linking rather than duplicating information. Keep a clear next learning action, which may be reading or following an explanation; record a check only when it serves a teaching decision. At session boundaries, summarize actual progress and the next entry without claiming unobserved understanding.
+At closure, capture dated progress, run the closing check, then align the resume point and next action with any decision. Summarize actual progress and where to resume. If a commitment is at risk or overdue, say which outcome is affected and what you recommend, even when the decision stays open. Honor a stop request without another exercise or required answer.

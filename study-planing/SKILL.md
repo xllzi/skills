@@ -1,54 +1,60 @@
 ---
 name: study-planing
-description: Assess whether courses or resources fit a learning goal, organize materials into a staged study plan, and revise the route from actual learning evidence. Use for course selection, study planning, and changes to scope or pacing; use study-guide for advancing through the current material.
+description: Assess courses, plan staged study, review whether a route still fits and revise it from learning evidence. Use for resource selection, changes to scope or pacing, and concerns raised during study-guide sessions.
 ---
 
-# Study Planing
+# Study planning
 
-Turn a learning intention into a justified, actionable, revisable route. Prefer the structure of established courses, books, and projects; adapt that structure to the learner's goal rather than generating a curriculum from scratch.
+Help the learner choose a direction and organize resources, dependencies and commitments around the capability they want to develop. Use actual learning evidence to test the plan.
 
-The learner chooses the direction and produces understanding. Planning organizes resources, dependencies, and commitments. Learning evidence determines whether the route still fits.
+## Planning workflow
 
-## Choose the entry point
+Locate the actual study project. Read any existing `.study-guide/PLAN.md`, relevant units, recent progress and resume point in PROGRESS.md, and decision-relevant evidence, learner feedback and open planning questions in STATE.md. Include new evidence from this chat. Reuse prior decisions. Ask only for missing information that could change the recommendation.
 
-- **Assess:** judge suitability and explain the relevant tradeoffs. Stop with a recommendation or bounded trial when that satisfies the request; do not automatically produce a full plan.
-- **Plan:** organize selected material into stages, pacing, and an initial learning entry.
-- **Revise:** identify what changed and revise the affected decisions without restarting assessment or rebuilding the whole route.
+Start with the learning decision at hand.
 
-Locate the study project from the goal, materials, and prior context; it may differ from the working directory. Read any existing `.study-guide/PLAN.md`, the relevant route and resume point in `PROGRESS.md`, and decision-relevant evidence in `STATE.md`. Reuse established goals, choices, and progress. Ask only for missing information that would change a planning decision; unknown proficiency is not a demonstrated prerequisite gap.
+| Situation | Entry and result |
+| --- | --- |
+| Unsure whether a resource fits | [Assess](#assess) it and recommend a choice or bounded trial. Build a route only if requested. |
+| Selected resources need a route | [Plan](#plan) stages, milestones, review conditions and a usable first entry. |
+| The learner requests a check, a stage transition needs reconsideration or study-guide raises a concern | [Review](#review) the affected commitment. For a [handoff](references/study-guide-handoff.md) from study-guide, return the decision in this chat. |
+| The learner directs a change or a review warrants one | [Revise](#revise) the affected decisions and check whether the learning entry still works. |
 
-## Assess fit
+## Assess
 
-Establish the desired capability, why it matters, what is outside scope, and constraints that affect the route. Distinguish a primary learning goal from additional goals that add effort, such as learning a new programming language alongside an algorithm. Do not require precise weekly hours when the learner has no such constraint.
+Establish the desired capability, motivation, scope and constraints. Separate additional effort such as learning a programming language alongside algorithms. Leave unknown time or proficiency open.
 
-Inspect the actual source: outcomes, prerequisites, sequence, representative material and exercises, projects, and available feedback or verification. Record the course edition or offering when it changes those facts. Distinguish source-supported facts, learner reports, and planning estimates; state inaccessible or unverified material explicitly.
+Inspect actual outcomes, prerequisites, sequence, representative explanations, exercises, projects and feedback. Record an edition when it matters. Distinguish verified facts, learner reports and estimates. Disclose inaccessible material.
 
-Judge goal coverage, prerequisite distance, feasible effort, and opportunities to practice and verify. Recommend direct study, selected parts, bounded preparation, a trial, or a different resource with reasons. Avoid a general entrance quiz or collecting alternatives after there is enough evidence to choose.
+Judge coverage, prerequisite distance, effort, practice and verification. Recommend direct study, selected parts, bounded preparation, a trial or a different resource with reasons. When fit requires experience, specify a representative source location and the decision a trial will inform. Use study-guide for the trial when available. Preserve the evidence without requiring a full plan or claiming unobserved mastery.
 
-When fit depends on actual learning, propose a representative trial with a bounded source location and the decision its result will inform. Hand the learning itself to study-guide when available. Do not declare fit, mastery, or trial completion before evidence exists, or make a full long-term plan a prerequisite to the trial.
+## Plan
 
-## Build the route
+Use the [plan schema](references/plan-schema.md) to create or update PLAN.md. Record the learner's desired depth, independence and rhythm when relevant. Connect broad orientation with questions the learner wants to pursue. Agree on intermediate outcomes suited to the project.
 
-Choose a main resource or coherent main sequence. Give each supplement a specific role and entry condition: prerequisite support, practice/project, or reference. Keep only choices and consequential rejected alternatives that explain the route; do not turn search results into a reading backlog.
+Build one coherent sequence using established materials. It may interleave chapters from multiple sources. Preserve useful dependencies, explain how stages prepare for each other and give each supplement a purpose and entry condition. Retain consequential choices without building a reading backlog.
 
-Preserve useful source sequencing and prerequisite relationships. For scattered sources, explain how each stage prepares for the next. A stage represents a meaningful capability or project outcome, not necessarily a chapter or week.
+Define each stage by an observable capability or project result, broad material scope, prerequisites and completion criterion. Detail the current stage enough to start. Keep later stages coarse. Link the actual resume point when available.
 
-For each stage, specify its outcome, coarse material scope, dependencies, and observable completion criterion. Detail the current stage enough to begin; keep later stages coarse until the next need becomes concrete. Separate estimates from hard deadlines, check whether the requested scope fits the available time, and use trial experience to calibrate effort. Without a date requirement, use stage order and a sustainable effort range rather than an invented daily calendar.
+## Pacing and calibration
 
-When creating or updating a persistent plan, read [the plan schema](references/plan-schema.md). A plan should expose the current stage, an initial source entry, completion criteria, and review conditions. It should not duplicate the exact material checklist or the learner's current action.
+Check scope against known availability. Distinguish provisional estimates from hard commitments. Use trial results and comparable dated work to calibrate expectations. Without date requirements, use stage order and observable milestones. Avoid invented hours, schedules or equal weights for different units.
 
-## Revise from evidence
+Specify when to reassess in terms the guide can observe, such as a missing prerequisite at a project checkpoint or a deliverable at risk. Identify which decision the observation could change.
 
-Compare the changed circumstances with actual progress and capability evidence. Distinguish reduced available time, prerequisite difficulty, deliberate deeper study, resource problems, and changed goals before selecting an adjustment. Revise only the affected scope, resources, stage order, or pacing; preserve completed work and its evidence.
+## Review
 
-Reassess at a meaningful stage boundary, repeated prerequisite obstruction, sustained effort mismatch, unavailable core material, or a changed goal. One difficult attempt usually needs local teaching support. A learner's request to skip or move on is not automatically a gap or a review obligation.
+1. Compare the affected outcomes with independent and assisted performance and learner feedback. Credit relevant work from other sources or exploration, including later goals already demonstrated. Identify what remains without marking unread material complete.
+2. For dated goals, compare remaining work with time left from today's local date, known capacity and recent progress. Otherwise judge progress by capability and results. Distinguish reduced availability, repeated prerequisite difficulty, deliberate deeper work, resource problems and changed goals. Calendar gaps cannot establish effort. A single struggle, skipped question or unknown proficiency alone does not justify replanning.
+3. Choose the smallest sufficient response. Keep a fitting route, return a local adjustment to study-guide, or revise the affected planning decision. If evidence is inconclusive, identify the next useful observation and continue viable work.
+4. Report the decisive evidence, consequence and recommendation briefly. For a consequential choice, explain the tradeoff. Resolve the referral even when retaining the route. Do not rewrite a sound plan just to record a check.
 
-Apply changes the learner has already requested. If proposing a different goal, main resource, substantial scope cut, or substantial new stage beyond that authorization, show the concrete choice and consequences before adopting it. Routine local adaptation and estimate updates do not need repeated confirmation. Keep an unchosen alternative separate from the active route.
+## Revise
 
-Record the latest substantive revision and why it matters; do not build a turn-by-turn history. If the route still fits, say so without rewriting it merely to show activity.
+Apply authorized changes and routine estimate updates directly. For changes to goals, main resources, agreed scope, major stages or time commitments beyond the learner's request, explain the choice and consequences and wait for their decision. Keep the existing route active in the meantime.
 
-## Finish and hand off
+Preserve stage IDs, prior work and evidence. Record the latest substantive change, basis and consequences. Flag an invalidated entry for reconciliation. Keep unresolved decisions separate from adopted changes.
 
-For assessment, return the recommendation, decisive evidence, uncertainty, and any useful trial. For planning, return the route and first entry. For revision, return the change, its evidence, and its consequences. Keep operational bookkeeping in the artifacts.
+## Return to learning
 
-Read [the study-guide handoff](references/study-guide-handoff.md) when connecting a plan to learning or consuming a planning review. A plan-only request ends when the route is usable. If the learner already asked to start studying, continue with study-guide without another generic confirmation. No separate chat or agent is required. When study-guide is unavailable, leave a usable source entry and criteria without fabricating learning records.
+Follow the [handoff](references/study-guide-handoff.md) to close the review, reconcile invalid entries and return to [study-guide](../study-guide/SKILL.md) when learning is active or requested. Respect a session ending. A planning-only request ends with a usable route and entry. If study-guide is unavailable, leave source locations and criteria without creating speculative learning records.

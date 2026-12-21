@@ -1,47 +1,27 @@
 # Planning and learning handoff
 
-Use the study project's `.study-guide/` files to communicate across skills or chats. Neither skill requires a separate agent, a new conversation, or the entire prior transcript. Existing learning can continue without PLAN.md, and planning can produce a useful route without study-guide being installed.
+Use the study project's `.study-guide/` files across chats. In one chat, read the receiving skill and perform its work directly. No separate agent or user invocation is needed. Keep the learner's current request in force across the handoff.
 
-If study-planing is unavailable, study-guide can continue local learning while recording evidence and surfacing unresolved planning choices. Do not invent a replacement route merely to bypass a missing skill.
+## Ownership
 
-## Information ownership
+| File | Responsibility |
+| --- | --- |
+| PLAN.md | study-planing maintains goals, strategy, resources, stage definitions, pacing and review conditions. study-guide may advance the current stage along the agreed route and mark a replacement entry applied. |
+| PROGRESS.md | study-guide maintains exact material locations, dated progress, completion evidence and the resume point. |
+| STATE.md | study-guide maintains current capability, feedback, support and the next teaching action. Use Planning review for an unresolved decision. |
 
-| Information | Home | Responsibility |
-| --- | --- | --- |
-| Overall goal, resource decisions, stage definitions, cross-stage pacing | PLAN.md | study-planing maintains planning decisions |
-| Current stage | PLAN.md | study-guide may advance this pointer through the agreed route |
-| Entry reconciliation after a route change | PLAN.md Latest revision | study-planing marks it pending; study-guide marks it applied after reconciling the entry |
-| Exact material route, completion facts, session scope, resume point | PROGRESS.md | study-guide maintains actual material progress |
-| Current capability, learner action, evidence, gaps, support | STATE.md | study-guide maintains teaching decisions |
-| Request to reconsider the route | Optional Planning review in STATE.md | study-guide raises it; study-planing resolves the planning question |
+Use the [plan schema](plan-schema.md), [material progress](../../study-guide/references/progress-schema.md) and [study state](../../study-guide/references/state-schema.md) in their respective roles.
 
-The local schemas for PROGRESS.md and STATE.md live with study-guide; do not reproduce them here. Find study-guide in the installed skills when needed; in this repository its schemas are [material progress](../../study-guide/references/progress-schema.md) and [study state](../../study-guide/references/state-schema.md). If unavailable, leave PLAN.md's learning entry usable without creating guessed companion state.
+## From learning to review
 
-Apart from advancing the current-stage pointer through the agreed route and marking entry reconciliation applied, study-guide leaves PLAN.md's decisions to the planning role. Revising a plan changes expectations, not recorded completion or capability evidence.
+1. Run the checks in [study-guide](../../study-guide/SKILL.md). Handle local changes to examples, exercises, supplements, depth or today's workload directly while the agreed outcome and commitments remain feasible. At a stage boundary, check its criterion against progress and capability evidence. Advance through the agreed sequence if it still fits.
+2. When a finding calls the route into question, tell the learner what changed and which outcome or commitment is affected. Enter [study-planing](../SKILL.md) **Review** now with the relevant stage, observations, uncertainty and decision needed. Reuse current evidence, including work from this session. A review can end with keeping the route.
+3. If a decision remains open across sessions, record only that question in STATE.md under Planning review. Include the evidence, implication and whether it blocks the current entry. Keep the adopted plan active while a proposal is pending. Continue unaffected learning when requested. If the learner stops, leave a usable entry without demanding an answer.
+4. On resume, act on a new answer or changed evidence. Do not reopen a settled review or repeat an unchanged proposal at every checkpoint. If study-planing is unavailable, surface the issue, preserve it for review and continue viable local work.
 
 ## From planning to learning
 
-1. study-planing leaves a current stage, relevant source scope, completion criterion, and review conditions. On an existing project, it links to the real resume point rather than resetting the learner to the start.
-2. study-guide reads the relevant plan sections at startup and after material planning changes. Expand only the near-term stage into material units. When a plan exists, associate units with stable stage IDs using the optional Stage column in PROGRESS.md; do not force a mapping for unrelated exploratory work or reconstruct missing history.
-3. Set a bounded session scope from the stage and actual stopping point. Keep one focused next learning action in STATE.md; reading or following an explanation is valid. Include a check only when it serves a teaching decision, not as a mandatory pause after exposition. Its Goal is the current capability; the overall goal stays in PLAN.md.
-4. Update material completion and capability evidence where they belong. At a planned stage boundary, check the criterion against that evidence and advance PLAN.md's current-stage pointer when the established route calls for it. Do not turn routine progression into a mandatory planning session; surface only review conditions that could change the next decision.
-
-A trial uses the same learning loop, with a bounded material entry and a stated fit question. It does not require a whole-course plan. Preserve the trial's evidence if a longer route is later adopted.
-
-## Local adaptation and planning review
-
-study-guide may narrow or slow down a session, change examples or hints, add a local supplement, or reorder local exercises while preserving stage outcomes and commitments. A request such as "slow down" or "let's do less today" is a local teaching adjustment, not by itself a planning review. It can continue meaningful work while a nonblocking planning question remains open.
-
-Planning owns cross-stage pacing: allocating effort among stages, changing their time windows or deadlines, or revising the overall learning schedule. If a local adjustment has a sustained effect on those commitments, surface that effect for planning rather than treating every session-level change as a route change.
-
-For repeated prerequisite obstruction, sustained effort mismatch, unavailable core material, or changed goals, record an optional `Planning review` in STATE.md. Follow that file's schema: affected stage, observed evidence, planning implication, and decision needed. Link to existing evidence; do not copy it or add another learner action. One difficult attempt, a skipped question, a request to move on, or an unknown capability alone is not a reason to create a review obligation.
-
-Replacing the main course, changing the overall goal, substantially reducing scope, or adding a substantial stage belongs to study-planing. If the learner already directed the change, apply it. Otherwise present the proposed change and its consequences before replacing the active route. A review signal does not automatically invoke another skill or suspend learning.
-
-## Return after a revision
-
-Read the planning review and its supporting progress before changing PLAN.md. Resolve only the affected decision. Preserve observed completion, skips, uncertainty, and support levels in their existing files.
-
-If the revision makes the current action unsuitable, mark Entry reconciliation as `pending` with the affected stage/unit in PLAN.md's Latest revision. Before teaching resumes, study-guide must reconcile the plan with PROGRESS.md and STATE.md: preserve the previous attempt as evidence or partial progress, replace the resume point, and set one valid active action. Then mark Entry reconciliation as `applied` with a link to the new resume point; retain the revision rationale and do not reselect again on every resumption. The planner must not present the old action as still executable; if learning continues in the same chat, perform this reconciliation immediately in the study-guide role.
-
-After applying the decision, remove the resolved Planning review from STATE.md or retain only the still-unresolved choice. The rationale belongs in PLAN.md, not a duplicated review history. Retaining the existing route is also a valid resolution when supported by the evidence.
+1. Leave a current stage, scope, criterion, review conditions and an initial source entry or link to the existing resume point. Preserve completed work, partial attempts, skips, uncertainties and assistance levels. Remove resolved Planning review items. Keep the reason for any revision in PLAN.md.
+2. If a revision invalidates the current entry, mark Entry reconciliation as `pending` with the affected stage or unit in PLAN.md. The old action is no longer executable. For a planning-only request, leave a suitable proposed entry and stop. When continuing or closing an active study session, return to study-guide and reconcile immediately. Otherwise reconcile before teaching resumes.
+3. In study-guide, replace an invalid resume point in PROGRESS.md and align the next action in STATE.md. Mark reconciliation `applied` in PLAN.md with a link to that entry. Reuse a still-valid entry. If learning is active, teach from the valid entry. If the learner is stopping, summarize progress and leave that entry for next time.
+4. Expand only the near-term stage into units, linking stable stage IDs where the mapping is known. For a bounded trial, teach the selected passage or task and report what the attempt reveals about resource fit. Preserve the evidence even without a full plan. Learning can proceed without PLAN.md. If study-guide is unavailable, leave a usable entry and criteria without inventing progress.

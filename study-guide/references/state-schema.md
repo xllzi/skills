@@ -11,7 +11,7 @@ Use the core structure below, adapting fields to the current teaching need. Pres
 - Current capability and purpose:
 - Plan stage: if applicable
 
-## Current loop
+## Current teaching decision
 - Material entry: link to PROGRESS.md
 - Next learner action: reading, following an explanation, or a focused attempt
 - Teaching decision and reason:
@@ -32,6 +32,10 @@ Add these sections only when they contain information that changes a future deci
 - `## Artifact status`: verified project facts and known failures.
 - `## Durable synthesis`: a cross-cutting insight that affects instruction; distinguish the learner's demonstrated understanding from a proposed synthesis.
 
+## Learner feedback
+
+Keep this section only when it changes a future choice. Record emerging questions or interests, preferred depth and pace, recurring difficulties and approaches that helped. Attribute explicit preferences to the learner. Label inferences as tentative and link to observations. Note the teaching implication, such as trying a derivation before another worked example. Revisit it when evidence changes. A single detour does not establish a lasting preference. Put adopted project-wide strategy in PLAN.md.
+
 ## Evidence and updates
 
 - Record an explanation, attempt, test result, or attributed learner report. Bound ability claims to what it supports: independent execution of a supplied procedure differs from choosing a method or designing a check. Claim transfer only when observed, without requiring an extra test just to fill a field.
@@ -41,7 +45,7 @@ Add these sections only when they contain information that changes a future deci
 
 ## Planning review
 
-Use this optional section when evidence or changed circumstances may require a route-level decision, following the planning handoff linked from SKILL.md:
+Use this section for a route decision that remains unresolved after raising it. Follow the planning handoff linked from SKILL.md.
 
 ```markdown
 ## Planning review
@@ -51,4 +55,4 @@ Use this optional section when evidence or changed circumstances may require a r
 - Decision needed: including whether it blocks the current entry
 ```
 
-This is a signal, not a second learner task or automatic pause. Remove it after resolution, retaining the plan decision in PLAN.md.
+Start review in the same session when possible. Keep only unresolved items here and continue unblocked work. Remove settled items without creating a learner task.
